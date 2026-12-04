@@ -228,7 +228,18 @@ if (principal) {
   /* CC-1094: na segunda volta da mesma resposta só o conferente barra (ele existe para rodar nela, CC-1070); os outros
      passam, mesmo os que não olham `stop_hook_active` (medido: 75 respostas barradas 2 ou 3 vezes seguidas). */
   let sessao = null
-  try { sessao = JSON.parse(entrada)?.session_id || null } catch { /* sem entrada */ }
+  let dados = {}
+  try { dados = JSON.parse(entrada) || {}; sessao = dados.session_id || null } catch { /* sem entrada */ }
+  /* CC-1137: no modo motorista nada cria mensagem embaixo do resumo. Até o conferente espera a próxima resposta, e a
+     única volta extra é a que escreve o resumo que faltou. */
+  const M = await import('../src/motorista.mjs').catch(() => null)
+  const dirigindo = !!M?.ativo(sessao)
+  if (dirigindo) {
+    BARRAM.clear()
+    for (const r of resultados) {
+      if (r.nome === 'conferente' && r.codigo === 2) r.stderr = `Se um destes fatos estava errado, corrija em uma frase na próxima resposta, antes do resumo:\n${r.stderr}`
+    }
+  }
   /* CC-1099: e na primeira volta também. O que os guardas de forma apontaram vira cobrança da próxima resposta. */
   const forma = resultados.filter((r) => r.codigo === 2 && !BARRAM.has(r.nome))
   if (forma.length) {
@@ -240,6 +251,12 @@ if (principal) {
   }
   const valem = resultados.map((r) => (r.codigo === 2 && !BARRAM.has(r.nome) ? { ...r, codigo: 0, stderr: '' } : r))
   const { codigo, stdout, stderr } = juntar(valem)
+  const ult = dados.last_assistant_message
+  const fala = typeof ult === 'string' ? ult : Array.isArray(ult?.content) ? ult.content.map((b) => b?.text || '').join('\n') : ''
+  if (dirigindo && fala && !dados.stop_hook_active && !M.terminaEmResumo(fala)) {
+    process.stderr.write(`${M.FALTOU}\n`)
+    process.exit(2)
+  }
   if (stdout) process.stdout.write(stdout)
   if (stderr) process.stderr.write(stderr)
   /* Sai explícito: promessa solta de algum guarda não segura o fim da resposta. */

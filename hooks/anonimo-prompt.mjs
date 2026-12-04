@@ -84,6 +84,12 @@ try {
   const c = await tirarCobranca(dados?.session_id)
   if (c) contexto.push(c)
 } catch { /* falha aberta */ }
+/* CC-1137: "modo motorista" liga, "sair do modo motorista" desliga; ligado, a regra volta a cada mensagem. */
+try {
+  const { aoReceber } = await import(urlDeModulo(AQUI, '../src/motorista.mjs'))
+  const m = aoReceber(dados?.session_id, dados?.prompt)
+  if (m) contexto.push(m)
+} catch { /* falha aberta */ }
 if (contexto.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contexto.join('\n\n') } }))
 
 if (cfg?.hookEnabled && !cfg.hookEnabled('anonimo-prompt')) liberar()
