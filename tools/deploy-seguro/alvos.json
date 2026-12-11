@@ -150,5 +150,18 @@
     "excluir": ["docs"],
     "manter": ["data"],
     "espelhar": true
+  },
+  {
+    "id": "larissa",
+    "nome": "Larissa (página do QR Code e painel; os dados ficam em .dados, nunca copiados nem apagados)",
+    "tipo": "pm2",
+    "repo": "/home/claudedev/projetos/app_larissalorena",
+    "dir": "apps/web",
+    "dirProducao": "/opt/larissa",
+    "processo": "larissa",
+    "url": "https://unicachauffeur.carzo.com.br/",
+    "usuarioBuild": "claudedev",
+    "excluir": [".dados"],
+    "espelhar": true
   }
 ]
