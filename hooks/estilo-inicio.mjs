@@ -37,7 +37,8 @@ const sair = () => process.exit(0)
 
 let entrada = ''
 try { entrada = readFileSync(0, 'utf8') } catch { sair() }
-try { JSON.parse(entrada) } catch { sair() }
+let dados = null
+try { dados = JSON.parse(entrada) } catch { sair() }
 
 const cfg = await import(urlDeModulo(AQUI, '../src/config.mjs')).catch(() => null)
 if (cfg?.hookEnabled && !cfg.hookEnabled('estilo-inicio')) sair()
@@ -48,6 +49,15 @@ if (!E) sair()
 let texto = ''
 try { texto = E.lerPadrao() } catch { sair() }
 if (!texto.trim()) sair()
+
+/* CC-1146: a conversa acabou de ser resumida, então as últimas falas dele voltam como ele disse. */
+if (dados?.source === 'compact' && (!cfg?.hookEnabled || cfg.hookEnabled('ler-pedido'))) {
+  try {
+    const L = await import(urlDeModulo(AQUI, '../src/lerPedido.mjs'))
+    const f = L.falasRecentes(dados.transcript_path)
+    if (f) texto += `\n\n${f}`
+  } catch { /* falha aberta */ }
+}
 
 process.stdout.write(JSON.stringify({
   hookSpecificOutput: {

@@ -517,12 +517,12 @@ export const HOOKS = [
     modulo: 'nisaba',
     nivel: 'avisa',
     familia: 'forma',
-    label: 'Lembrete de trocar o modelo da sessão',
+    label: 'Tarefa de outro modelo vai para um ajudante',
     script: 'modelo-lembrete.mjs',
     evento: 'UserPromptSubmit',
     descricao: 'CC-991, decisão dele em 08/10: quando a sessão NÃO está em opusplan e o modelo que '
-      + 'respondeu por último não bate com o da tarefa andando, a sessão pergunta a ele numa '
-      + 'caixinha de duas opções (trocar ou seguir assim). Uma vez por tarefa; nunca trava.',
+      + 'respondeu por último não bate com o da tarefa andando, manda a tarefa para um ajudante no modelo '
+      + 'certo, sem perguntar a ele (CC-1140). Uma vez por tarefa; nunca trava.',
     padrao: true,
     implementado: true,
   },
@@ -678,6 +678,20 @@ export const HOOKS = [
     script: 'anonimo-prompt.mjs',
     evento: 'UserPromptSubmit',
     descricao: 'Pedido longo, de robô ou com vários pedidos: nada muda até ele responder "É isso" na caixa de escolha.',
+    padrao: true,
+    implementado: true,
+  },
+  {
+    id: 'ler-pedido',
+    modulo: 'entrega',
+    nivel: 'avisa',
+    familia: 'forma',
+    label: 'ler a mensagem inteira e gravar cada assunto',
+    script: 'anonimo-prompt.mjs',
+    evento: 'UserPromptSubmit',
+    descricao: 'Mensagem com vários assuntos manda separar problema, ideia e pedido, procurar no backlog, gravar o que falta e '
+      + 'listar o que foi entendido. Se nada foi gravado, cobra na mensagem seguinte. Trabalho cortado volta como próximo. '
+      + 'Depois de um resumo da conversa, as últimas falas dele voltam literais.',
     padrao: true,
     implementado: true,
   },

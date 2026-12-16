@@ -109,6 +109,24 @@ export function gravarLog(linha, { home = os.homedir() } = {}) {
   } catch { /* o log é extra */ }
 }
 
+/** CC-1141: as últimas 3 chamadas falharam? Devolve o aviso, uma vez por dia; senão null. */
+export function avisoParado({ home = os.homedir(), agora = new Date() } = {}) {
+  let chamadas = []
+  try {
+    chamadas = fs.readFileSync(arquivoLog(home), 'utf8').split('\n').filter((l) => l.includes('"chamada":true'))
+      .map((l) => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean)
+  } catch { return null }
+  if (chamadas.length < 3 || !chamadas.slice(-3).every((c) => c.status === 'erro')) return null
+  const marca = path.join(home, 'logs', 'conferente-aviso.txt'); const hoje = agora.toISOString().slice(0, 10)
+  try { if (fs.readFileSync(marca, 'utf8').trim() === hoje) return null } catch { /* nunca avisou */ }
+  fs.writeFileSync(marca, hoje)
+  let i = chamadas.length - 1
+  while (i > 0 && chamadas[i - 1].status === 'erro') i--
+  const login = /authenticate|OAuth|login/i.test(String(chamadas.at(-1).erro))
+  return `[conferente] A peça que compara o que foi dito com o que foi feito está sem responder nesta máquina desde ${String(chamadas[i].em).slice(0, 10)} (${chamadas.length - i} falhas seguidas). `
+    + `Avise o Felipe em uma linha no fim da resposta${login ? ': o login do Claude no terminal venceu, e ele resolve rodando claude auth login no PowerShell' : ', com o erro que está em ~/logs/conferente.log'}.`
+}
+
 export function chamadasNaHora({ home = os.homedir(), agora = Date.now() } = {}) {
   let n = 0
   try {
@@ -133,7 +151,11 @@ export function chamar(prompt, { home = os.homedir(), env = process.env, timeout
     { input: prompt, encoding: 'utf8', cwd, timeout, maxBuffer: 4 * 1024 * 1024, env: { ...env, CC_CONFERENTE: '1' } })
   const ms = Date.now() - t0
   if (r.error) return { erro: r.error.code === 'ETIMEDOUT' ? 'tempo esgotado' : String(r.error.message || r.error), ms }
-  if (r.status !== 0) return { erro: `claude saiu com ${r.status}: ${String(r.stderr || r.stdout || '').trim().slice(0, 160)}`, ms }
+  if (r.status !== 0) {
+    let porque = String(r.stderr || r.stdout || '').trim()
+    try { porque = JSON.parse(r.stdout).result || porque } catch { /* saída crua */ } // o motivo vem no fim do JSON, e o corte o comia
+    return { erro: `claude saiu com ${r.status}: ${porque.slice(0, 160)}`, ms }
+  }
   const { veredito, modelo } = interpretar(r.stdout)
   if (!veredito) return { erro: 'JSON ruim na resposta do conferente', ms, modelo }
   return { veredito, modelo, ms }

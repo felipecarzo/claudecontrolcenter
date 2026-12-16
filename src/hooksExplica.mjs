@@ -28,6 +28,7 @@ export const EXPLICA = {
   'guia-contexto': 'Aposentado: o aviso de contexto cheio para escrever o guia saiu. O guia da frente vem do Haiku, por código (gancho guia-frente).',
   'guia-frente': 'Quando todos os itens de uma frente chegam em prova ou fechados, o código pede ao Haiku o guia de funções dela, confere as citações e põe no índice. O Claude só recebe uma linha avisando, uma vez.',
   'jargao-guard': 'Se a resposta tem nome interno (de arquivo, de trava, número de tarefa) sem explicar, o Claude troca pelo que a coisa faz com você.',
+  'ler-pedido': 'Quando você manda uma mensagem com vários assuntos, o Claude grava cada um no backlog e mostra o que entendeu, para você corrigir. Depois que a conversa é resumida, ele recebe suas últimas falas de volta.',
   'ideia-guard': 'Se você mandou uma ideia longa ("e se", "tive uma ideia") e ela não virou item no backlog, o Claude volta para registrar, senão ela some.',
   'pronto-guard': 'Tarefa marcada como feita sem dizer como foi testada volta. "Feito" sem prova é só opinião do Claude.',
   'reporte-guard': 'Se o Claude trabalhou e não anotou no painel o assunto e as tarefas, ele volta para anotar, para o cartão da sessão não ficar vazio.',
@@ -62,7 +63,7 @@ export const EXPLICA = {
   'anonimo-guard': 'Com a anonimização ligada, quando o Claude vai ler um arquivo com dado pessoal, troca nomes, CPFs e e-mails antes de ele ver.',
 
   // ===== quando você manda uma mensagem =====
-  'modelo-lembrete': 'Quando a sessão está num modelo diferente do que a tarefa pede, o Claude pergunta a você numa caixa se troca de modelo. Uma vez por tarefa.',
+  'modelo-lembrete': 'Quando a sessão está num modelo diferente do que a tarefa pede, o Claude manda a tarefa para um ajudante no modelo certo, sem perguntar a você. Uma vez por tarefa.',
   'anonimo-prompt': 'Com a anonimização ligada, recusa enviar texto longo com CPF, nome ou e-mail.',
 
   // ===== quando a conversa abre =====

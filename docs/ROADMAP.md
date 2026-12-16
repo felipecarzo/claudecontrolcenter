@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-209 abertos, 909 fechados, 1118 no total. Gerado em 2026-11-25.
+226 abertos, 911 fechados, 1137 no total. Gerado em 2026-12-16.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -23,6 +23,15 @@
 | CC-1094 | prova | - | Os ganchos de fim de resposta fazem a sessão repetir a resposta inteira, resumo junto, de 2 a 4 vezes |
 | CC-1102 | prova | - | Ajudantes padrão globais com modelo e esforço fixos (Blender, Unity, conferir e atualizar o painel), que devolvem só número e print |
 | CC-1112 | definida | - | Chat poluido pelas respostas aos ganchos: medir quais travas de fim de resposta mais devolvem e propor a juncao em um programa so |
+| CC-1141 | definida | - | Conferente parado no PC desde 06/12: o claude do terminal perdeu o login e ninguem foi avisado |
+| CC-1142 | andando | - | Anotar ideia falha: o comando ensinado no inicio da sessao e recusado por falta de 3 campos, e o gancho de ideias pega 0 de 128 mensagens |
+| CC-1143 | definida | - | Inicio de sessao com regra repetida e regra contraditoria: routia-inicio roda duas vezes no PC, e caveman contradiz as regras de escrita |
+| CC-1144 | prova | - | Toda mensagem dele com varios pedidos vira lista, e cada pedido vai para o backlog antes de executar |
+| CC-1145 | prova | - | Pedido que chega no meio de um trabalho: se for para agora, o que estava em curso volta como o proximo da fila |
+| CC-1146 | prova | - | Regra combinada na conversa vai para arquivo na hora e sobrevive ao resumo de conversa longa |
+| CC-1147 | prova | - | Senso comum: antes de fazer, dizer o que e obvio no pedido e conferir no fim se o obvio funciona |
+| CC-1150 | ideia | - | Rotina que le as notas de atualizacao dos modelos e do Claude Code e diz qual gancho precisa mudar |
+| CC-1151 | ideia | - | Base historica de qualidade por modelo: correcoes dele, pedidos repetidos e barradas do conferente por semana e por modelo |
 
 ## projetos
 
@@ -136,6 +145,10 @@
 | CC-1092 | prova | - | A aba Sessões do projeto não oferece fechar conversa do Coderoom (print dele: sessão de 17 dias só com 'abrir') |
 | CC-1097 | definida | - | painel do PC trava 6 a 7 s a cada 30 s por tres varreduras sincronas sem cache util |
 | CC-1108 | prova | - | Sessões esquecidas e máquina sem sinal há dias saem da lista e dos contadores do Início, sem apagar nada |
+| CC-1135 | definida | - | Cartão de sessão viva diz 'já foi fechada' quando a conversa chega com id curto de 8 letras |
+| CC-1136 | ideia | - | Cockpit mostra os subagentes de cada sessão, pendurados na sessão-mãe, com estado, modelo e idade |
+| CC-1137 | prova | - | Modo motorista: ele digita ou fala 'modo motorista' e toda resposta da sessão passa a terminar com um resumo curto, sem mensagem embaixo |
+| CC-1138 | prova | - | Janela no cockpit com a fila de trabalho pesado do PC e o que cada agente faz, atrás do login |
 
 ## framework
 
@@ -159,6 +172,10 @@
 | CC-1083 | definida | - | roteiro compara o projeto com a prática de mercado da categoria (pesquisa em laço até saturar) |
 | CC-1085 | prova | - | Framework: marcos de maturidade da ideia além do MVP, que acompanham a ideia mudando |
 | CC-1086 | prova | - | Framework: trocar perguntas genéricas do MVP (ex.: o que a pessoa faz hoje sem isso) por pesquisa feita pela IA |
+| CC-1148 | ideia | - | Caixas de ideias e de processos por projeto, sempre revisadas, atualizadas e realocadas |
+| CC-1149 | ideia | - | Metodo de trabalho para quem desenvolve dirigindo e testa na rua, com o calculo do tempo dele investido por entrega |
+| CC-1152 | ideia | - | Metodo das caixinhas por entrega: cada caixa e uma entrega que ele testa na rua no mesmo dia, nunca uma madrugada inteira sem teste |
+| CC-1153 | ideia | - | O painel obriga todo projeto a trabalhar por caixa de entrega: sem isso nao da para garantir a visao de MVP |
 
 ## sincronia
 
@@ -203,7 +220,7 @@
 | CC-1130 | prova | - | Cockpit avisa quando a memoria disponivel cai abaixo de 4 GB, com quem mais pesa |
 | CC-1131 | prova | - | Codex dentro do cockpit: ver as sessoes e responder pelo cockpit |
 | CC-1132 | definida | - | Companheiro ativo: Haiku que acompanha projetos e backlog, caca erros, manda agentes atras dos complexos, resume e cobra decisoes |
-| CC-1133 | andando | - | Ouvido prende toda chamada claude -p do PC (arquiteto, textos, conferencias): sair sem armar quando o pai e uma chamada nao interativa |
+| CC-1133 | prova | - | Ouvido prende toda chamada claude -p do PC (arquiteto, textos, conferencias): sair sem armar quando o pai e uma chamada nao interativa |
 
 ## coderoom
 

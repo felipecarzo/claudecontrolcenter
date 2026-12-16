@@ -90,6 +90,22 @@ try {
   const m = aoReceber(dados?.session_id, dados?.prompt)
   if (m) contexto.push(m)
 } catch { /* falha aberta */ }
+/* CC-1144, CC-1145, CC-1147: mensagem com vários assuntos manda separar e gravar; trabalho cortado volta para a fila.
+   No `claude -p` não há conversa com ele, então fica de fora. */
+if (process.env.CLAUDE_CODE_ENTRYPOINT !== 'sdk-cli' && (!cfg?.hookEnabled || cfg.hookEnabled('ler-pedido', undefined, dados?.cwd || process.cwd()))) {
+  try {
+    const L = await import(urlDeModulo(AQUI, '../src/lerPedido.mjs'))
+    const t = L.aoReceber({ sessao: dados?.session_id, fala: dados?.prompt, transcrito: dados?.transcript_path })
+    if (t) contexto.push(t)
+  } catch { /* falha aberta */ }
+}
+/* CC-1141: o conferente ficou dez dias sem responder e ninguém soube. Um aviso por dia, por máquina. */
+try {
+  const { avisoParado } = await import(urlDeModulo(AQUI, '../src/conferente.mjs'))
+  const { ehDele } = await import(urlDeModulo(AQUI, '../src/lerPedido.mjs'))
+  const a = process.env.CLAUDE_CODE_ENTRYPOINT !== 'sdk-cli' && ehDele(dados?.prompt) && avisoParado()
+  if (a) contexto.push(a)
+} catch { /* falha aberta */ }
 if (contexto.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contexto.join('\n\n') } }))
 
 if (cfg?.hookEnabled && !cfg.hookEnabled('anonimo-prompt')) liberar()
