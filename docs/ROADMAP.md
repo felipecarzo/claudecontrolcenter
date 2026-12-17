@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-184 abertos, 963 fechados, 1147 no total. Gerado em 2026-12-17.
+175 abertos, 974 fechados, 1149 no total. Gerado em 2026-12-17.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -43,7 +43,6 @@
 | CC-985 | prova | - | Guia de cada projeto: diz se é teste ou não e, nos de teste, o que comparar no fim (tokens gastos, economia contra o Claude) |
 | CC-1006 | definida | - | classificar os demais projetos no guia: producao, pessoal ou teste (linha Natureza no AGENTS.md) |
 | CC-1014 | prova | - | atalho de teclado que abre um painel flutuante de nova ideia, em qualquer tela, como o da busca, usavel so com teclado |
-| CC-1018 | prova | - | atalhos de teclado por pagina, com manual de atalhos de cada pagina (tecla ? abre) |
 | CC-1019 | prova | - | atalhos do Caminho: setas andam nos sprints, Espaco abre, Ctrl+Shift+P troca projeto, Ctrl+Shift+Alt+Espaco busca tarefa |
 | CC-1020 | prova | - | atalhos de Sessoes: visualizacao, filtros, trocar projeto e abas pelo teclado |
 | CC-1022 | prova | - | botao de flutuar qualquer cartao ou caixa de texto, como janela pip, enquanto mexe no resto do painel |
@@ -82,23 +81,15 @@
 | CC-972 | prova | - | dado principal do painel leva de 2 a 8 s para sair do servidor; medir o que pesa e cortar |
 | CC-986 | prova | - | area de ideias no Caminho: ditar ou escrever a ideia, a IA quebra em tarefas, pergunta o lugar na fila e grava no backlog |
 | CC-987 | prova | - | cada aba do painel (Caminho, Sessoes e as outras) instalavel como app separado no celular |
-| CC-992 | prova | - | busca do topo vira lupa tambem no desktop, igual ao celular |
 | CC-994 | prova | - | entrada do Decidir um por um deixa de ser faixa larga e fina |
 | CC-995 | prova | - | redesenho do cartao do tinderlike (Decidir um por um) |
 | CC-996 | prova | - | aprovar telas de design e fotos dos projetos pelo Decidir um por um (tinderlike) |
 | CC-997 | prova | - | bloquear selecao de texto no painel, com botao no topo que libera copiar |
-| CC-998 | prova | - | filtros do tinder rolam na horizontal com a roda do mouse no PC, com barra visivel |
-| CC-999 | prova | - | Tinder nao apaga barras laterais nem o topo; so cobre a area de conteudo |
 | CC-1000 | prova | - | letra do cartao do Tinder segue o A+ e A- |
 | CC-1001 | prova | - | zoom alto quebra o layout: A+ precisa caber ou travar |
 | CC-1002 | prova | - | A- e A+ dentro do Tinder, visiveis no celular |
 | CC-1003 | prova | - | triagem das provas acumuladas: importancia real, verificar se ja foi feita, e fluxo no tempo certo |
-| CC-1007 | prova | - | codigos de tarefa (CC-985) em destaque no painel do sprint, com busca e ordem por numero |
 | CC-1008 | prova | - | responder o chat inteiro pelo painel, como o proprio Claude Code (viabilidade e custo) |
-| CC-1009 | prova | - | busca abre com Ctrl+Espaco e ja com o cursor dentro |
-| CC-1010 | prova | - | busca de tarefa no sprint com desenho quebrado (microfone por cima, botao cortado) |
-| CC-1011 | prova | - | caixa de nova ideia no Caminho vira botao colapsado |
-| CC-1012 | prova | - | gaveta de tarefas do Caminho vira painel encaixado: nao cobre a barra da direita, e a estrada se reorganiza com animacao |
 | CC-1015 | prova | - | gaveta do Caminho ocupa a altura toda e os botoes do topo vao para o lado dela, na linha do titulo |
 | CC-1016 | prova | - | gaveta do sprint abre duas vezes na animacao |
 | CC-1017 | prova | - | nova ideia por atalho abre no projeto do que esta selecionado na tela (sessao, projeto, conversa) |
@@ -110,12 +101,10 @@
 | CC-1038 | prova | - | aba Revisoes no painel: revisoes de textos e telas de todos os projetos, com andamento e botao de aplicar edicoes no codigo |
 | CC-1041 | prova | - | terminal real do Claude Code numa aba do painel, atras da senha do painel |
 | CC-1043 | prova | - | Coderoom com o Claude em paridade com o app: ferramentas, plano, comandos, fila, imagens |
-| CC-1044 | prova | - | monitor de hooks no painel: disparos, tempo, barradas e o que cada hook devolveu, por projeto |
 | CC-1045 | prova | - | hooks de parada fazem ele esperar 6,4 s por resposta (95 cortes do quadro-guard): achar e cortar o que pesa |
 | CC-1046 | prova | - | aba Hooks em portugues claro: o que cada hook faz com ele, colunas explicadas, barrada em frase inteira |
 | CC-1047 | definida | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
 | CC-1048 | prova | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
-| CC-1049 | prova | - | aba Hooks mostra quanto token cada hook poe na conversa (por disparo e total) e periodos de 1, 7, 15, 30 e 60 dias |
 | CC-1052 | prova | - | painel a conversa das Sessoes vira o Claude Code em app: comandar a sessao com conversa formatada, perguntas em opcoes, barra e modelo |
 | CC-1053 | prova | - | no celular a conversa da sessao abre em tela cheia como o app, minimiza para uma pilula fixa no topo, e a tela nao pula mais para o topo |
 | CC-1084 | definida | - | Painel demora uns 27 min para subir: lê inteira a conversa de 191 MB da vr_apps e já caiu por falta de memória |
@@ -135,6 +124,8 @@
 | CC-1160 | ideia | - | A central le toda sessao de agente que entra e sai, diz qual agente fala e o que trafega |
 | CC-1161 | ideia | - | Ver imagem, print e contexto da sessao pelo painel, sem abrir o chat |
 | CC-1162 | ideia | - | O cockpit esta complexo demais na tela e precisa ficar simples |
+| CC-1164 | ideia | - | Onze dos 53 ganchos aparecem no painel como sem descricao no catalogo |
+| CC-1165 | ideia | - | A tela de design nunca foi usada: os quatro projetos com arquivo dizem nenhuma tela desenhada |
 
 ## framework
 
@@ -156,7 +147,7 @@
 | CC-1086 | prova | - | Framework: trocar perguntas genéricas do MVP (ex.: o que a pessoa faz hoje sem isso) por pesquisa feita pela IA |
 | CC-1148 | definida | - | Caixas de ideias e de processos por projeto, sempre revisadas, atualizadas e realocadas |
 | CC-1149 | ideia | - | Metodo de trabalho para quem desenvolve dirigindo e testa na rua, com o calculo do tempo dele investido por entrega |
-| CC-1152 | andando | - | Metodo das caixinhas por entrega: cada caixa e uma entrega que ele testa na rua no mesmo dia, nunca uma madrugada inteira sem teste |
+| CC-1152 | prova | - | Metodo das caixinhas por entrega: cada caixa e uma entrega que ele testa na rua no mesmo dia, nunca uma madrugada inteira sem teste |
 | CC-1153 | definida | - | O painel obriga todo projeto a trabalhar por caixa de entrega: sem isso nao da para garantir a visao de MVP |
 | CC-1154 | ideia | - | Resposta traz coisa que ele nao pediu no caminho |
 
@@ -237,5 +228,5 @@
 
 | id | estado | peso | o que é |
 |---|---|---|---|
-| CC-1088 | andando | - | Gravar no backlog regera o ROADMAP gerado: hoje só o comando lugar regera e o teste geral quebra a cada novo/mover |
+| CC-1088 | prova | - | Gravar no backlog regera o ROADMAP gerado: hoje só o comando lugar regera e o teste geral quebra a cada novo/mover |
 | CC-1115 | prova | - | npm test vermelho: pytest da conferência não roda no Windows, rota sem chamada no test-cockpit2, teste do Tinder preso a LF |
