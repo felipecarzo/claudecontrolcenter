@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-198 abertos, 949 fechados, 1147 no total. Gerado em 2026-12-17.
+184 abertos, 963 fechados, 1147 no total. Gerado em 2026-12-17.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -16,8 +16,7 @@
 | id | estado | peso | o que é |
 |---|---|---|---|
 | CC-294 | definida | 3 | a amostra julgada: 30 devoluções lidas lado a lado |
-| CC-917 | prova | - | trava: resposta que deixa ideia longa dele só no texto, sem item no backlog, é barrada uma vez |
-| CC-960 | definida · 6 de 7 | - | trocar modelo e esforco sozinho pela complexidade da tarefa, com regras reais em todos os projetos |
+| CC-960 | andando · 6 de 7 | - | trocar modelo e esforco sozinho pela complexidade da tarefa, com regras reais em todos os projetos |
 | CC-1056 | prova | - | regras de escrita unificadas numa fonte so, com a regra nova defina antes de concluir, e os outros lugares apontando para ela |
 | CC-1112 | definida | - | Chat poluido pelas respostas aos ganchos: medir quais travas de fim de resposta mais devolvem e propor a juncao em um programa so |
 | CC-1141 | definida | - | Conferente parado no PC desde 06/12: o claude do terminal perdeu o login e ninguem foi avisado |
@@ -104,14 +103,11 @@
 | CC-1016 | prova | - | gaveta do sprint abre duas vezes na animacao |
 | CC-1017 | prova | - | nova ideia por atalho abre no projeto do que esta selecionado na tela (sessao, projeto, conversa) |
 | CC-1021 | prova | - | digitar com o cursor num campo fora da vista rola a tela ate o campo |
-| CC-1023 | prova | - | trocar 'o raciocinio' por 'como cheguei la' no estilo de toda sessao e no gancho do separador (suspeita do aviso reasoning extraction) |
+| CC-1023 | andando | - | trocar 'o raciocinio' por 'como cheguei la' no estilo de toda sessao e no gancho do separador (suspeita do aviso reasoning extraction) |
 | CC-1031 | definida | - | painel: primeira leitura depois de religar leva 34 a 39 s, e a montagem por tras gasta 1,3 a 2 s em terminais e conversas |
 | CC-1032 | definida | - | Skill /framework que escolhe e troca sozinha o modo do framework ideal para a tarefa do momento |
-| CC-1033 | prova | - | gerador de cartas de aprovacao a partir do endereco de um app: prints e texto de cada tela viram baralho do Tinder |
 | CC-1035 | prova | - | carta do Tinder com o texto atual preenchido para editar, em vez de escrever o texto novo na nota |
-| CC-1037 | prova | - | skill tinderlike em modo textos: levanta os textos do app, revisao no painel e aplica as edicoes no codigo |
 | CC-1038 | prova | - | aba Revisoes no painel: revisoes de textos e telas de todos os projetos, com andamento e botao de aplicar edicoes no codigo |
-| CC-1039 | prova | - | cc baralho entra em app com login (formulario ou cookie) e fotografa as telas de dentro |
 | CC-1041 | prova | - | terminal real do Claude Code numa aba do painel, atras da senha do painel |
 | CC-1043 | prova | - | Coderoom com o Claude em paridade com o app: ferramentas, plano, comandos, fila, imagens |
 | CC-1044 | prova | - | monitor de hooks no painel: disparos, tempo, barradas e o que cada hook devolveu, por projeto |
@@ -147,17 +143,15 @@
 | CC-500 | prova | - | URGENTE: transformar o projeto num FRAMEWORK. voltar pra raiz: como funciona a criacao de um projeto, como o framework age no projeto, como o projeto se auto-registra, como o framework identifica esses registros framework |
 | CC-501 | definida | - | tarefa nao e linguagem natural: a IA limita a sintese dos raciocinios a termos pre-definidos, mesmo que a lista seja gigante. ex: 'pedido: construcao de sistema - intencao: ~ criar framework pra gerenciar agentes - definicao de pronto: ...'. o ~ marca o que a IA interpreta framework |
 | CC-503 | definida | - | projetos ativos e inativos definidos pela intencao do cliente; robos pra vasculhar os sites dos clientes procurando problemas eventuais framework |
-| CC-532 | prova | - | regra global: toda mudanca diz onde ficou e para quem vale (CLAUDE.md global, 11/09) |
 | CC-533 | definida | - | regra global: trava que me barra nao vira conversa (CLAUDE.md global, 11/09) |
 | CC-897 | prova · 3 de 5 | - | sprints no Nisaba: marcos do Caminho viram sprints definidos por código com os critérios do ágil |
 | CC-913 | prova | - | o arquiteto traça a rota inteira a partir da definição de produto, não só o próximo passo |
 | CC-925 | definida | - | protocolo das perguntas para ele: so pergunta de produto (MVP, PO, backlog); guarda que barra pergunta com foto errada ou repetida |
-| CC-926 | prova | - | tudo que esta planejado na sprint (skill de projeto) ja esta aprovado: o agente executa sem perguntar |
-| CC-927 | prova | - | sprint deixa explicito os artefatos de engenharia a criar (MER e afins) e isso chega ao agente |
-| CC-940 | prova | - | regra geral: projeto inicial nao precisa de login e senha; login so entra quando o projeto ja guarda informacao |
+| CC-926 | andando | - | tudo que esta planejado na sprint (skill de projeto) ja esta aprovado: o agente executa sem perguntar |
+| CC-927 | andando | - | sprint deixa explicito os artefatos de engenharia a criar (MER e afins) e isso chega ao agente |
+| CC-940 | andando | - | regra geral: projeto inicial nao precisa de login e senha; login so entra quando o projeto ja guarda informacao |
 | CC-958 | prova · 5 de 5 | - | fila mista: Caminho como prioridade, e ideia nova entra no lugar escolhido (agora, fim do dia, sprint, backlog, fora do MVP) |
 | CC-959 | definida | - | retrospectiva do sprint: tokens gastos contra complexidade resolvida, por frente, para achar desperdicio, desfoco ou demora de revisao |
-| CC-1081 | prova | - | programa 'roteiro de uso' no cockpit, estilo entrevista: IA, ele ou outro modelo operam |
 | CC-1085 | prova | - | Framework: marcos de maturidade da ideia além do MVP, que acompanham a ideia mudando |
 | CC-1086 | prova | - | Framework: trocar perguntas genéricas do MVP (ex.: o que a pessoa faz hoje sem isso) por pesquisa feita pela IA |
 | CC-1148 | definida | - | Caixas de ideias e de processos por projeto, sempre revisadas, atualizadas e realocadas |
@@ -178,10 +172,7 @@
 | CC-1066 | definida | - | Cartas de texto com print da tela: o levantar de textos fotografa cada texto no lugar onde aparece, como o e-commerce fez à mão |
 | CC-1067 | definida | - | Modo plantão: por algumas horas o cockpit toca os projetos sozinho, respondendo perguntas e empurrando sessões paradas, enquanto ele dorme |
 | CC-1068 | definida | - | Regente: agente com critério que toca cada projeto até o MVP, decide, conversa no cockpit e aprende com as correções dele |
-| CC-1069 | prova | - | Gancho que confere cada ação automática contra o que ele pediu e barra o que ele não pediu |
-| CC-1073 | prova | - | Conferir o fazer: a conferência do feito contra o pedido roda também em turno com ação de risco |
 | CC-1074 | definida | - | Agrupar projetos em conglomerados no painel, com cada jogo um projeto próprio dentro de uma pasta de coleção |
-| CC-1076 | prova | - | Guia de funções escrito pelo Haiku, disparado por código quando uma frente termina, como parte do framework |
 | CC-1077 | definida | - | Organizar projetos e subprojetos por pastas no gerenciador: pasta agrupadora que também pode ser projeto |
 | CC-1078 | prova | - | Servidor de tradução do app Tradutor na VPS, só texto, com Haiku e teto de gasto |
 | CC-1079 | prova | - | Celular com rotação travada não pode parar no aviso de girar: o jogo abre na versão do lado em que a tela está |
@@ -212,9 +203,6 @@
 | CC-866 | definida · 2 de 5 | - | agente arquiteto com Haiku: cria projetos pelo Coderoom e pelo framework, tem ideias, revisa e melhora o próprio processo em ciclos |
 | CC-871 | definida | - | botao de resposta do arquiteto falhou com nao foi na pergunta CN-2 em 02/10 e nao reproduziu; o botao agora mostra o motivo |
 | CC-892 | definida | - | ver os agentes do robo sem eles virarem conversas na lista do Coderoom: outro lugar para acompanhar cada agente |
-| CC-921 | prova | - | apagar conversa do Coderoom logo depois do turno derrubava o painel inteiro: relogio escrevia em conversa que nao existia |
-| CC-928 | prova | - | opencode e agy pelo painel falham onde o CLI e o Antigravity nao falham: achar a causa (inclusive trava via SSH) |
-| CC-930 | prova | - | guarda no Coderoom vigiando os agentes de segundo em segundo (pode usar Haiku) |
 | CC-938 | prova | - | Conta de Casa construido pelo Agy no lugar do opencode, com a sessao fazendo o papel dele e auditando cada pergunta |
 | CC-939 | prova | - | print da revisao tem que passar pelo login: hoje sai sempre a tela de entrada porque o robo so abre o endereco |
 | CC-978 | travado | - | Cartão da conversa do Coderoom mostra o checklist do próprio agente (o agy hoje não grava o texto das tarefas) |
@@ -228,9 +216,8 @@
 | id | estado | peso | o que é |
 |---|---|---|---|
 | CC-834 | definida · 10 de 11 | - | o fluxo de projeto vira código: cada tarefa é um objeto que guarda o debate dele e anda sozinho, sem IA onde dá |
-| CC-848 | definida · 3 de 6 | - | Nisaba no cockpit inteiro: botão no Coderoom, tela do pedido, regras em toda sessão, conferência por projeto |
+| CC-848 | andando · 3 de 6 | - | Nisaba no cockpit inteiro: botão no Coderoom, tela do pedido, regras em toda sessão, conferência por projeto |
 | CC-853 | prova | - | visualizações do backlog em dado: kanban melhor e roteiro animado com marcos, meio soft-gamified |
-| CC-860 | prova | - | skill do Nisaba: a sessão do próprio projeto avalia e instala o sistema nele, aos poucos |
 | CC-864 | prova | - | guia completo do Nisaba com analogias, do nascimento de um projeto ao pedido fechado, com um app de finanças pessoais como exemplo |
 | CC-1095 | andando | - | Prova automática: o robô tira print das telas dos itens em prova e monta a carta no Revisar um por um para ele aprovar |
 | CC-1099 | prova | - | Correção pedida por gancho aparece no chat como resposta a quem ele não vê; simplificar |
@@ -243,7 +230,6 @@
 |---|---|---|---|
 | CC-859 | prova | - | Instalar como app no celular a página do Deploy seguro e a do reinício emergencial da VPS, como apps de segurança dele |
 | CC-931 | definida | - | segurança: cabeçalhos no nginx do cockpit e dos sites (HSTS, nosniff, frame-ancestors), que hoje não são enviados |
-| CC-932 | prova | - | segurança: alerta ativo quando o painel, a porta de entrada ou um site cair, sem depender de ele perceber |
 | CC-934 | definida | - | segurança: backup da VPS inteira fora dela e um roteiro de restauração testado de verdade |
 | CC-944 | definida | - | leitura segura: Claude consulta o banco do Ahtleta no ar, so leitura e sem dado pessoal, liberado por 24h com o autenticador |
 
