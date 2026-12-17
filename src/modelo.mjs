@@ -15,7 +15,7 @@
  * pontuação: com pontos, ninguém consegue dizer de cabeça por que uma tarefa
  * caiu no Opus, e a regra que ele não lê não é regra dele.
  */
-import { readFileSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -82,18 +82,34 @@ export function familia(nome) {
   return null
 }
 
+/** O modelo que respondeu por último, pela cauda da conversa (ponytail: 256 KB; sem resposta nela, vale o configurado). */
+export function modeloReal(transcrito) {
+  let fd = null
+  try {
+    fd = openSync(transcrito, 'r')
+    const { size } = fstatSync(fd); const n = Math.min(size, 256 * 1024)
+    const b = Buffer.alloc(n); readSync(fd, b, 0, n, size - n)
+    for (const l of b.toString('utf8').split('\n').reverse()) {
+      const m = l.includes('"type":"assistant"') && /"model":"(claude-[^"]+)"/.exec(l)
+      if (m) return m[1]
+    }
+  } catch { /* sem transcrito */ } finally { if (fd !== null) closeSync(fd) }
+  return null
+}
+
 /**
- * O modelo em que a sessão abriu. A entrada do gancho traz `model` quando o
- * Claude Code manda; senão vale a configuração, na ordem dele: a local do
- * projeto, a do projeto, a global. `env.CC_HOME` isola o teste da casa real.
+ * O modelo da sessão: o que o Claude Code manda em `model`, senão o que respondeu por último, senão a
+ * configuração (a local do projeto, a do projeto, a global). Só a configuração errava: sessão aberta em Opus com
+ * padrão Sonnet era tratada como Sonnet (CC-1140). `opusplan` configurado vence, porque nele a resposta em Opus ou
+ * Sonnet é a troca automática. `env.CC_HOME` isola o teste da casa real.
  */
 export function modeloDaSessao(dados, raiz, casa = process.env.CC_HOME || join(homedir(), '.claude')) {
   const m = dados?.model
   if (m) return typeof m === 'string' ? m : m.id || m.display_name || null
   for (const f of [join(raiz, '.claude', 'settings.local.json'), join(raiz, '.claude', 'settings.json'), join(casa, 'settings.json')]) {
-    try { const s = JSON.parse(readFileSync(f, 'utf8')); if (s.model) return s.model } catch { /* sem o arquivo, o próximo */ }
+    try { const s = JSON.parse(readFileSync(f, 'utf8')); if (s.model) return (familia(s.model) !== 'opusplan' && modeloReal(dados?.transcript_path)) || s.model } catch { /* sem o arquivo, o próximo */ }
   }
-  return null
+  return modeloReal(dados?.transcript_path)
 }
 
 /**
@@ -105,6 +121,15 @@ export function andandoDaSessao(eventos, sessao) {
   if (!sessao) return null
   let id = null
   for (const e of eventos) {
+    /* Achado em 17/12 no meio de um mutirão: a SAÍDA de "andando" é gravada
+       como evento de `estado`, não de `medida`, e a marca de medida só nasce na
+       ENTRADA. Olhando só as medidas, a sessão ficava presa para sempre ao
+       último item que entrou em andamento: tirei o CC-1084 de EM, o diário
+       registrou `{"tipo":"estado","de":"EM","para":"B1"}`, e o guarda de modelo
+       continuou recusando ajudante por causa dele. Evento de estado não carrega
+       sessão, e nem precisa: se o item saiu de EM, ele não está mais andando
+       para ninguém. */
+    if (e.tipo === 'estado' && e.id === id && e.para && e.para !== 'EM') { id = null; continue }
     if (e.tipo !== 'medida' || e.sessao !== sessao) continue
     if (e.estado === 'EM') id = e.id
     else if (e.id === id) id = null
@@ -165,7 +190,7 @@ export function orientar(item, modeloDaSessao) {
   }
   const pede = FORCA[ind.modelo]; const tem = FORCA[sessao]
   if (tem < pede) {
-    return { ...ind, acao: 'avisar', texto: `${base} Esta sessão abriu em ${sessao}, abaixo do que a tarefa pede: AVISE ele no começo para abrir com /model ${ind.modelo === 'opusplan' ? 'opusplan' : 'opus'} antes de você começar, e não comece a tarefa sem a resposta dele.` }
+    return { ...ind, acao: 'delegar', texto: `${base} Esta sessão abriu em ${sessao}, abaixo do que a tarefa pede. ${comAjudante(item, ind)}` }
   }
   if (ind.modelo === 'opusplan') {
     return { ...ind, acao: 'planejar', texto: `${base} Planeje em docs/${item.id}.md e mande cada peça para UM ajudante (Agent com model: "sonnet"), uma peça por chamada; confira teste e tela de cada uma.` }
@@ -178,19 +203,29 @@ export function orientar(item, modeloDaSessao) {
 }
 
 /**
- * CC-991: o lembrete de trocar o modelo, para a sessão que NÃO está em opusplan
- * (no opusplan a troca já é sozinha, na mesma janela). Compara o modelo que
- * respondeu por último com o da tarefa andando. Devolve o texto que manda a
- * sessão perguntar a ele numa caixinha de duas opções, ou null.
+ * Como resolver a diferença de modelo: sempre no ajudante, nunca perguntando a ele.
+ * Decisão dele em 23/11 ("não pedir /model, lançar agente no modelo que a tarefa pede") e de novo em 16/12
+ * (CC-1140): a pergunta chegava com a tarefa já feita por um ajudante no modelo certo.
+ */
+function comAjudante(item, ind) {
+  const como = ind.modelo === 'opusplan'
+    ? `mande o plano para um ajudante (Agent com model: "opus"), gravado em docs/${item.id}.md, e cada peça para um ajudante com model: "sonnet"`
+    : `mande a tarefa inteira para um ajudante (Agent com model: "${ind.modelo}")`
+  return `Se ela ainda não está com um ajudante, ${como}; se já está, siga. Não pergunte a ele sobre modelo.`
+}
+
+/**
+ * CC-991: o lembrete de modelo, para a sessão que NÃO está em opusplan (no
+ * opusplan a troca já é sozinha, na mesma janela). Compara o modelo que
+ * respondeu por último com o da tarefa andando. Devolve o texto que manda usar
+ * ajudante, ou null. Tarefa pequena numa sessão mais forte: null, ela se faz
+ * direto (a mesma conta do `orientar`).
  */
 export function lembreteDeModelo(item, modeloConfigurado, modeloReal) {
   const ind = indicado(item)
   if (!ind?.modelo || familia(modeloConfigurado) === 'opusplan') return null
   const tem = familia(modeloReal) || familia(modeloConfigurado)
   if (!tem || tem === ind.modelo) return null
-  const quer = ind.modelo
-  return `${item.id} pede ${rotuloModelo(quer)} (${ind.porque}) e esta sessão responde em ${tem}. `
-    + `Antes de seguir, pergunte a ele no AskUserQuestion, com só estas duas opções: `
-    + `"Trocar para ${quer}" (diga que ele digita /model ${quer}) e "Seguir em ${tem} assim mesmo". `
-    + `Não repita a pergunta nesta tarefa.`
+  if (FORCA[tem] > FORCA[ind.modelo] && item.tamanho === 'P') return null
+  return `${item.id} pede ${rotuloModelo(ind.modelo)} (${ind.porque}) e esta sessão responde em ${tem}. ${comAjudante(item, ind)}`
 }

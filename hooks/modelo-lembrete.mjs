@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CC-991: lembrete de trocar o modelo, a cada pedido dele.
+ * CC-991: tarefa que pede outro modelo vai para um ajudante, lembrado a cada pedido dele. Nunca pergunta a ele (CC-1140).
  *
  * Decisão dele em 08/10: o opusplan troca sozinho na mesma janela, então o
  * lembrete só vale quando a sessão NÃO está em opusplan e o modelo que
@@ -30,18 +30,6 @@ let raiz = resolve(dados.cwd || process.cwd())
 for (let i = 0; i < 40 && !existsSync(resolve(raiz, 'docs', 'backlog.jsonl')); i++) { const pai = dirname(raiz); if (pai === raiz) sair(); raiz = pai }
 if (!existsSync(resolve(raiz, 'docs', 'backlog.jsonl'))) sair()
 
-/* O modelo que respondeu por último: a cauda do transcrito (ponytail: 64 KB, sobra para uma resposta). */
-function modeloReal(caminho) {
-  try {
-    const t = readFileSync(caminho, 'utf8').slice(-65536).split('\n')
-    for (let i = t.length - 1; i >= 0; i--) {
-      const m = /"model":"([^"]+)"/.exec(t[i])
-      if (m && !m[1].startsWith('<')) return m[1]
-    }
-  } catch { /* sem transcrito, vale o configurado */ }
-  return null
-}
-
 try {
   const B = await import(urlDeModulo(AQUI, '../src/backlog.mjs'))
   const MO = await import(urlDeModulo(AQUI, '../src/modelo.mjs'))
@@ -49,7 +37,7 @@ try {
   const eventos = readFileSync(B.caminhoEventos(arq), 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)] } catch { return [] } })
   const id = MO.andandoDaSessao(eventos, sessao)
   const item = id && B.ler(arq).itens.find((x) => x.id === id)
-  const texto = item && MO.lembreteDeModelo(item, MO.modeloDaSessao(dados, raiz), modeloReal(dados.transcript_path))
+  const texto = item && MO.lembreteDeModelo(item, MO.modeloDaSessao(dados, raiz), MO.modeloReal(dados.transcript_path))
   if (!texto) sair()
   const marca = resolve(tmpdir(), `cc-modelo-lembrete-${sessao}`)
   const chave = `${id}:${texto}`

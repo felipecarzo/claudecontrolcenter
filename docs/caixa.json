@@ -1,0 +1,19 @@
+{
+  "aberta": {
+    "titulo": "A central: ver e responder os agentes sem abrir o chat",
+    "prova": "ele abre uma tela, ve os agentes de todos os projetos e responde um deles ali",
+    "itens": [
+      "CC-1155",
+      "CC-1156",
+      "CC-1157",
+      "CC-1160",
+      "CC-1161",
+      "CC-1162"
+    ],
+    "estado": "montando",
+    "abertaEm": "2026-12-17T19:49:35.792Z",
+    "entregueEm": null,
+    "voltas": []
+  },
+  "fechadas": []
+}

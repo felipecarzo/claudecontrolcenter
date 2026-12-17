@@ -43,8 +43,9 @@ const DEF = { id: 'X-5', natureza: 'DEF', tamanho: 'M', area: 'tela' }
 ok(MO.orientar(P, 'opus[1m]').acao === 'direto', 'pequena numa sessão Opus: faz direto, delegar custa releitura')
 ok(MO.orientar(M, 'opus[1m]').acao === 'delegar' && /model: "sonnet"/.test(MO.orientar(M, 'opus').texto), 'média numa sessão Opus: ajudante Sonnet, tarefa inteira')
 ok(MO.orientar(G, 'opus').acao === 'planejar', 'grande numa sessão Opus: planeja e manda as peças')
-ok(MO.orientar(DEF, 'claude-sonnet-5-5').acao === 'avisar' && /\/model opus/.test(MO.orientar(DEF, 'sonnet').texto), 'defeito numa sessão Sonnet: avisa ele para abrir em Opus')
-ok(MO.orientar(G, 'sonnet').acao === 'avisar' && /\/model opusplan/.test(MO.orientar(G, 'sonnet').texto), 'grande numa sessão Sonnet: avisa para abrir em opusplan')
+ok(MO.orientar(DEF, 'claude-sonnet-5-5').acao === 'delegar' && /model: "opus"/.test(MO.orientar(DEF, 'sonnet').texto), 'defeito numa sessão Sonnet: ajudante em Opus (CC-1140)')
+ok(MO.orientar(G, 'sonnet').acao === 'delegar' && /model: "opus".*docs\/.*model: "sonnet"/.test(MO.orientar(G, 'sonnet').texto), 'grande numa sessão Sonnet: plano em Opus, peças em Sonnet, por ajudante')
+for (const s of ['sonnet', 'opus', 'haiku']) for (const i of [P, M, G, DEF]) ok(!/AskUserQuestion|\/model|AVISE|resposta dele/.test(MO.orientar(i, s)?.texto || ''), `modelo nunca vira pergunta a ele: ${i.id} em ${s} (CC-1140)`)
 ok(MO.orientar(P, 'sonnet').acao === 'seguir', 'mesmo modelo: segue')
 ok(MO.orientar(P, null).acao === undefined && MO.orientar(P, null).texto.includes('X-2'), 'sem saber a sessão, só diz o que a tarefa pede')
 ok(MO.orientar({ id: 'X-6', natureza: 'DEC' }, 'opus') === null, 'decisão dele: nada a orientar')
@@ -128,7 +129,7 @@ try {
     mkdirSync(join(d, 'docs')); mkdirSync(join(d, '.claude')); writeFileSync(join(d, 'docs', 'backlog.jsonl'), ''); writeFileSync(join(d, '.claude', 'settings.local.json'), '{"model":"sonnet"}')
     const cli = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('./cc.mjs', import.meta.url)), 'backlog', ...a], { cwd: d, encoding: 'utf8', env: { ...process.env, CC_HOME: join(d, 'casa') } }).stdout
     const def = cli('novo', 'consertar o login que quebrou', '--estado', 'EM', '--natureza', 'DEF', '--area', 'tela', '--tamanho', 'M', '--pronto', 'o login volta a funcionar', '--conferir', 'dele:entrar', '--frente', 'f')
-    ok(/MODELO: \w+-1 pede Opus[\s\S]*\/model opus/.test(def), 'novo já andando, em sessão Sonnet: avisa na hora')
+    ok(/MODELO: \w+-1 pede Opus[\s\S]*model: "opus"/.test(def) && !/AVISE/.test(def), 'novo já andando, em sessão Sonnet: manda para o ajudante na hora')
     const ped = cli('novo', 'texto do botao', '--natureza', 'PED', '--area', 'tela', '--tamanho', 'P', '--pronto', 'o botao diz salvar', '--conferir', 'olho:ver', '--frente', 'f')
     ok(!/MODELO:/.test(ped), 'tarefa que não está andando: sem aviso')
     const mov = cli('mover', (/(\w+-2)/.exec(ped) || [])[1] || 'X', '--para', 'EM')
@@ -140,9 +141,11 @@ try {
   const L = MO.lembreteDeModelo
   ok(L(M, 'opusplan', 'claude-opus-5-5') === null, 'sessão em opusplan: a troca é sozinha, sem lembrete')
   ok(L(M, 'sonnet', 'claude-sonnet-5-5') === null, 'modelo bate com a tarefa: sem lembrete')
-  ok(/AskUserQuestion/.test(L(DEF, 'sonnet', 'claude-sonnet-5-5')) && /\/model opus/.test(L(DEF, 'sonnet', 'claude-sonnet-5-5')), 'defeito numa sessão Sonnet: pergunta para trocar para Opus')
-  ok(/\/model sonnet/.test(L(M, 'opus', 'claude-opus-5-5')), 'tarefa Sonnet numa sessão Opus: pergunta para trocar para Sonnet')
-  ok(/\/model opusplan/.test(L(G, 'sonnet', null)), 'sem resposta ainda, vale o configurado')
+  ok(/model: "opus"/.test(L(DEF, 'sonnet', 'claude-sonnet-5-5')), 'defeito numa sessão Sonnet: ajudante em Opus')
+  ok(/model: "sonnet"/.test(L(M, 'opus', 'claude-opus-5-5')) && /se já está, siga/.test(L(M, 'opus', 'claude-opus-5-5')), 'tarefa Sonnet numa sessão Opus: ajudante Sonnet; já com ajudante, segue')
+  ok(L(P, 'opus', 'claude-opus-5-5') === null, 'pequena numa sessão Opus: sem lembrete, faz direto')
+  ok(![L(DEF, 'sonnet', null), L(M, 'opus', null), L(G, 'sonnet', null)].some((x) => /AskUserQuestion|\/model /.test(x)), 'CC-1140: nunca manda perguntar a ele')
+  ok(/docs\/.*model: "sonnet"/.test(L(G, 'sonnet', null)), 'sem resposta ainda, vale o configurado')
   ok(L(M, null, null) === null && L({ id: 'X-6', natureza: 'DEC' }, 'opus', 'opus') === null, 'sem saber o modelo, ou decisão dele: sem lembrete')
 
   const d = mkdtempSync(join(tmpdir(), 'modelo-lemb-'))
@@ -156,9 +159,14 @@ try {
       writeFileSync(join(d, '.claude', 'settings.local.json'), JSON.stringify({ model: cfgModelo }))
       return spawnSync(process.execPath, ['hooks/modelo-lembrete.mjs'], { input: JSON.stringify({ cwd: d, session_id: sess, transcript_path: join(d, 'transcrito.jsonl') }), encoding: 'utf8', env: { ...process.env, CC_HOME: join(d, 'casa') } })
     }
+    ok(MO.familia(MO.modeloDaSessao({ transcript_path: join(d, 'transcrito.jsonl') }, d, join(d, 'casa'))) === 'sonnet', 'sem configuração, vale quem respondeu')
+    writeFileSync(join(d, '.claude', 'settings.local.json'), '{"model":"opus"}')
+    ok(MO.familia(MO.modeloDaSessao({ transcript_path: join(d, 'transcrito.jsonl') }, d, join(d, 'casa'))) === 'sonnet', 'CC-1140: quem respondeu vence o configurado')
+    writeFileSync(join(d, '.claude', 'settings.local.json'), '{"model":"opusplan"}')
+    ok(MO.familia(MO.modeloDaSessao({ transcript_path: join(d, 'transcrito.jsonl') }, d, join(d, 'casa'))) === 'opusplan', 'opusplan configurado vence')
     ok(run('opusplan').stdout === '', 'gancho: sessão em opusplan não lembra')
     const r1 = run('sonnet')
-    ok(/MODELO: T-9 pede Opus/.test(r1.stdout) && /AskUserQuestion/.test(r1.stdout), `gancho: defeito numa sessão Sonnet lembra (${r1.stdout.slice(0, 200)} ${r1.stderr.slice(0, 200)})`)
+    ok(/MODELO: T-9 pede Opus/.test(r1.stdout) && !/AskUserQuestion/.test(r1.stdout), `gancho: defeito numa sessão Sonnet lembra (${r1.stdout.slice(0, 200)} ${r1.stderr.slice(0, 200)})`)
     ok(run('sonnet').stdout === '', 'gancho: avisa uma vez só por tarefa')
   } finally { rmSync(d, { recursive: true, force: true }); rmSync(join(tmpdir(), 'cc-modelo-lembrete-91111111-2222-3333-4444-555555555555'), { force: true }) }
 }

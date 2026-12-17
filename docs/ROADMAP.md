@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-226 abertos, 911 fechados, 1137 no total. Gerado em 2026-12-16.
+198 abertos, 949 fechados, 1147 no total. Gerado em 2026-12-17.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -19,9 +19,6 @@
 | CC-917 | prova | - | trava: resposta que deixa ideia longa dele só no texto, sem item no backlog, é barrada uma vez |
 | CC-960 | definida · 6 de 7 | - | trocar modelo e esforco sozinho pela complexidade da tarefa, com regras reais em todos os projetos |
 | CC-1056 | prova | - | regras de escrita unificadas numa fonte so, com a regra nova defina antes de concluir, e os outros lugares apontando para ela |
-| CC-1059 | definida | - | aviso 'projetos sairam do quadro' dispara para pasta renomeada (videolab virou medialab em 08/10) |
-| CC-1094 | prova | - | Os ganchos de fim de resposta fazem a sessão repetir a resposta inteira, resumo junto, de 2 a 4 vezes |
-| CC-1102 | prova | - | Ajudantes padrão globais com modelo e esforço fixos (Blender, Unity, conferir e atualizar o painel), que devolvem só número e print |
 | CC-1112 | definida | - | Chat poluido pelas respostas aos ganchos: medir quais travas de fim de resposta mais devolvem e propor a juncao em um programa so |
 | CC-1141 | definida | - | Conferente parado no PC desde 06/12: o claude do terminal perdeu o login e ninguem foi avisado |
 | CC-1142 | andando | - | Anotar ideia falha: o comando ensinado no inicio da sessao e recusado por falta de 3 campos, e o gancho de ideias pega 0 de 128 mensagens |
@@ -76,7 +73,6 @@
 | CC-769 | definida | - | Botao no cartao leva ao desktop do projeto no PC via a controladora; popup em cada desktop volta ao Cockpit, que vira a central |
 | CC-795 | prova | - | Coderoom: com o menu de tres pontos aberto, os controles vao para o meio do cabecalho e as fichas (estado, maquina, agentes) somem |
 | CC-856 | prova | - | Dez rotas só do painel antigo sem tela no cockpit novo: ligar cada uma ou tirar do servidor |
-| CC-865 | prova | - | o painel passa a se chamar Ogumia na tela e no guia, mantendo os nomes internos |
 | CC-879 | prova | - | Sessoes: cada conversa do Coderoom vira UM card responsivo com suas tarefas e o resumo do agy, sem agrupar 21 sessoes paradas num card so |
 | CC-883 | prova | - | tela própria Tarefas no menu, com pedido, pedidos, tarefas por projeto e gaveta; a aba da Início continua |
 | CC-893 | prova | - | card de conversa do Coderoom na tela Sessoes ganha botao arquivar (com desfazer): hoje so tem renomear e abrir sessao |
@@ -85,14 +81,9 @@
 | CC-936 | definida | - | aba Tarefas mostra o que foi feito, o que está em prova e o que vem, cada item com a explicação na língua dele |
 | CC-957 | prova | - | sessao parada ha dias aparece como parou ou espera voce: separar como esquecida (3+ dias) e alertar no sino as que ocupam memoria |
 | CC-972 | prova | - | dado principal do painel leva de 2 a 8 s para sair do servidor; medir o que pesa e cortar |
-| CC-982 | prova | - | sessao recem aberta tem campo de escrever obrigatorio, com audio e chamar skill; campo com skill e audio vira padrao em todo chat do cockpit |
-| CC-983 | prova | - | resumo do agy por nivel: ate a minha ultima pergunta, cada nivel sobe mais uma mensagem minha; mensagens seguidas contam como uma |
 | CC-986 | prova | - | area de ideias no Caminho: ditar ou escrever a ideia, a IA quebra em tarefas, pergunta o lugar na fila e grava no backlog |
 | CC-987 | prova | - | cada aba do painel (Caminho, Sessoes e as outras) instalavel como app separado no celular |
-| CC-988 | prova | - | barra lateral direita (responder sessoes) com largura ajustavel arrastando a borda, igual a esquerda |
-| CC-990 | prova | - | o A+ e A- do tamanho da letra nao mudam o texto da barra lateral direita |
 | CC-992 | prova | - | busca do topo vira lupa tambem no desktop, igual ao celular |
-| CC-993 | prova | - | regra de design: nada fino e comprido na pagina, salvo separador ou banner especifico |
 | CC-994 | prova | - | entrada do Decidir um por um deixa de ser faixa larga e fina |
 | CC-995 | prova | - | redesenho do cartao do tinderlike (Decidir um por um) |
 | CC-996 | prova | - | aprovar telas de design e fotos dos projetos pelo Decidir um por um (tinderlike) |
@@ -109,7 +100,6 @@
 | CC-1010 | prova | - | busca de tarefa no sprint com desenho quebrado (microfone por cima, botao cortado) |
 | CC-1011 | prova | - | caixa de nova ideia no Caminho vira botao colapsado |
 | CC-1012 | prova | - | gaveta de tarefas do Caminho vira painel encaixado: nao cobre a barra da direita, e a estrada se reorganiza com animacao |
-| CC-1013 | prova | - | regras de design: barras laterais sao a parte mecanica sempre por cima; painel de detalhe encaixa e reduz a area; ideia/entrada colapsada |
 | CC-1015 | prova | - | gaveta do Caminho ocupa a altura toda e os botoes do topo vao para o lado dela, na linha do titulo |
 | CC-1016 | prova | - | gaveta do sprint abre duas vezes na animacao |
 | CC-1017 | prova | - | nova ideia por atalho abre no projeto do que esta selecionado na tela (sessao, projeto, conversa) |
@@ -118,13 +108,11 @@
 | CC-1031 | definida | - | painel: primeira leitura depois de religar leva 34 a 39 s, e a montagem por tras gasta 1,3 a 2 s em terminais e conversas |
 | CC-1032 | definida | - | Skill /framework que escolhe e troca sozinha o modo do framework ideal para a tarefa do momento |
 | CC-1033 | prova | - | gerador de cartas de aprovacao a partir do endereco de um app: prints e texto de cada tela viram baralho do Tinder |
-| CC-1034 | prova | - | regra de produto: tudo que criamos para os projetos vira ferramenta no painel, nao script solto |
 | CC-1035 | prova | - | carta do Tinder com o texto atual preenchido para editar, em vez de escrever o texto novo na nota |
 | CC-1037 | prova | - | skill tinderlike em modo textos: levanta os textos do app, revisao no painel e aplica as edicoes no codigo |
 | CC-1038 | prova | - | aba Revisoes no painel: revisoes de textos e telas de todos os projetos, com andamento e botao de aplicar edicoes no codigo |
 | CC-1039 | prova | - | cc baralho entra em app com login (formulario ou cookie) e fotografa as telas de dentro |
 | CC-1041 | prova | - | terminal real do Claude Code numa aba do painel, atras da senha do painel |
-| CC-1042 | prova | - | medir se comandos de barra e skills funcionam no claude -p (modo sem tela) do Coderoom |
 | CC-1043 | prova | - | Coderoom com o Claude em paridade com o app: ferramentas, plano, comandos, fila, imagens |
 | CC-1044 | prova | - | monitor de hooks no painel: disparos, tempo, barradas e o que cada hook devolveu, por projeto |
 | CC-1045 | prova | - | hooks de parada fazem ele esperar 6,4 s por resposta (95 cortes do quadro-guard): achar e cortar o que pesa |
@@ -132,23 +120,25 @@
 | CC-1047 | definida | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
 | CC-1048 | prova | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
 | CC-1049 | prova | - | aba Hooks mostra quanto token cada hook poe na conversa (por disparo e total) e periodos de 1, 7, 15, 30 e 60 dias |
-| CC-1051 | prova | - | botao terminal do Claude no cartao do projeto da aba Projetos, junto do teste de voo |
 | CC-1052 | prova | - | painel a conversa das Sessoes vira o Claude Code em app: comandar a sessao com conversa formatada, perguntas em opcoes, barra e modelo |
 | CC-1053 | prova | - | no celular a conversa da sessao abre em tela cheia como o app, minimiza para uma pilula fixa no topo, e a tela nao pula mais para o topo |
-| CC-1055 | prova | - | resposta de pergunta pelo painel chega na sessao mas o painel diz que a sessao nao confirmou |
-| CC-1065 | prova | - | Revisões: Revisar um por um abre nas provas (83 entregas) em vez das cartas de texto do projeto; tela confusa |
 | CC-1084 | definida | - | Painel demora uns 27 min para subir: lê inteira a conversa de 191 MB da vr_apps e já caiu por falta de memória |
 | CC-1087 | prova | - | Cartão de sessões agrupadas mostra o nome que ele deu a cada sessão |
-| CC-1089 | prova | - | Porta de entrada repete uma vez quando a conexão com o painel cai antes de enviar, e a tela para de culpar religamento |
+| CC-1089 | andando | - | Porta de entrada repete uma vez quando a conexão com o painel cai antes de enviar, e a tela para de culpar religamento |
 | CC-1090 | prova | - | Sessão fechada no app (/exit, Remote Control 4090) sai do QA, com botão encerrar e aviso de resposta parada |
-| CC-1091 | definida | - | abrir o painel pelo endereço antigo #framework dá erro 'Cannot access C2 before initialization' |
-| CC-1092 | prova | - | A aba Sessões do projeto não oferece fechar conversa do Coderoom (print dele: sessão de 17 dias só com 'abrir') |
-| CC-1097 | definida | - | painel do PC trava 6 a 7 s a cada 30 s por tres varreduras sincronas sem cache util |
-| CC-1108 | prova | - | Sessões esquecidas e máquina sem sinal há dias saem da lista e dos contadores do Início, sem apagar nada |
+| CC-1091 | andando | - | abrir o painel pelo endereço antigo #framework dá erro 'Cannot access C2 before initialization' |
+| CC-1097 | andando | - | painel do PC trava 6 a 7 s a cada 30 s por tres varreduras sincronas sem cache util |
 | CC-1135 | definida | - | Cartão de sessão viva diz 'já foi fechada' quando a conversa chega com id curto de 8 letras |
 | CC-1136 | ideia | - | Cockpit mostra os subagentes de cada sessão, pendurados na sessão-mãe, com estado, modelo e idade |
-| CC-1137 | prova | - | Modo motorista: ele digita ou fala 'modo motorista' e toda resposta da sessão passa a terminar com um resumo curto, sem mensagem embaixo |
 | CC-1138 | prova | - | Janela no cockpit com a fila de trabalho pesado do PC e o que cada agente faz, atrás do login |
+| CC-1155 | ideia | - | Responder solicitacao pelo cockpit esta ruim e ele parou de usar |
+| CC-1156 | ideia | - | Acompanhar um processo exige perguntar no chat e receber 40 a 50 linhas |
+| CC-1157 | ideia | - | Cockpit como central unica dos processos e agentes de todos os projetos |
+| CC-1158 | ideia | - | Procurar solucao pronta parecida antes de construir a central |
+| CC-1159 | ideia | - | Central instalavel no PC, na VPS e em qualquer notebook dele |
+| CC-1160 | ideia | - | A central le toda sessao de agente que entra e sai, diz qual agente fala e o que trafega |
+| CC-1161 | ideia | - | Ver imagem, print e contexto da sessao pelo painel, sem abrir o chat |
+| CC-1162 | ideia | - | O cockpit esta complexo demais na tela e precisa ficar simples |
 
 ## framework
 
@@ -168,14 +158,13 @@
 | CC-958 | prova · 5 de 5 | - | fila mista: Caminho como prioridade, e ideia nova entra no lugar escolhido (agora, fim do dia, sprint, backlog, fora do MVP) |
 | CC-959 | definida | - | retrospectiva do sprint: tokens gastos contra complexidade resolvida, por frente, para achar desperdicio, desfoco ou demora de revisao |
 | CC-1081 | prova | - | programa 'roteiro de uso' no cockpit, estilo entrevista: IA, ele ou outro modelo operam |
-| CC-1082 | definida | - | roteiro pergunta demais: só o que só ele sabe, o resto a IA e o programa preenchem |
-| CC-1083 | definida | - | roteiro compara o projeto com a prática de mercado da categoria (pesquisa em laço até saturar) |
 | CC-1085 | prova | - | Framework: marcos de maturidade da ideia além do MVP, que acompanham a ideia mudando |
 | CC-1086 | prova | - | Framework: trocar perguntas genéricas do MVP (ex.: o que a pessoa faz hoje sem isso) por pesquisa feita pela IA |
-| CC-1148 | ideia | - | Caixas de ideias e de processos por projeto, sempre revisadas, atualizadas e realocadas |
+| CC-1148 | definida | - | Caixas de ideias e de processos por projeto, sempre revisadas, atualizadas e realocadas |
 | CC-1149 | ideia | - | Metodo de trabalho para quem desenvolve dirigindo e testa na rua, com o calculo do tempo dele investido por entrega |
-| CC-1152 | ideia | - | Metodo das caixinhas por entrega: cada caixa e uma entrega que ele testa na rua no mesmo dia, nunca uma madrugada inteira sem teste |
-| CC-1153 | ideia | - | O painel obriga todo projeto a trabalhar por caixa de entrega: sem isso nao da para garantir a visao de MVP |
+| CC-1152 | andando | - | Metodo das caixinhas por entrega: cada caixa e uma entrega que ele testa na rua no mesmo dia, nunca uma madrugada inteira sem teste |
+| CC-1153 | definida | - | O painel obriga todo projeto a trabalhar por caixa de entrega: sem isso nao da para garantir a visao de MVP |
+| CC-1154 | ideia | - | Resposta traz coisa que ele nao pediu no caminho |
 
 ## sincronia
 
@@ -198,29 +187,15 @@
 | CC-1079 | prova | - | Celular com rotação travada não pode parar no aviso de girar: o jogo abre na versão do lado em que a tela está |
 | CC-1080 | definida | - | Backup e restauração de projeto num pacote só: baixar, tirar da VPS e voltar igual, sem IA |
 | CC-1098 | definida | - | Cockpit da VPS avisa quando o CrowdSec bloqueia o IP do PC e tem botao para desbloquear |
-| CC-1107 | prova | - | PC e VPS sempre à mostra um do outro: o resumo leva commit, arquivos soltos e versão do painel, e a tela mostra as diferenças |
-| CC-1109 | prova | - | Sessoes mortas e contadores que discordam: a lista de sessoes some com as esquecidas e os numeros batem |
-| CC-1110 | prova | - | Aba Maquinas lenta, erro do service worker e 'sem leitura de memoria' nos servicos da VPS |
 | CC-1111 | prova | - | Saude da VPS desatualizada (retrato de 20/08) e tempo de trabalho da VPS fora da semana |
 | CC-1113 | definida | - | Conferir na tela o que a sessao de 22/11 commitou: linha PC contra VPS, sessoes esquecidas, maquinas sem sinal, travas da VPS |
-| CC-1114 | prova | - | Responder pelo cockpit da VPS as sessoes do PC abertas pelo botao do cockpit (caminho B1) |
-| CC-1116 | prova | - | Aviso falso '2 paineis enviando ao mesmo tempo' logo depois de religar a VPS: o processo antigo ja morreu e continua contando |
-| CC-1117 | prova | - | Tela de Projetos conta como viva sessao esquecida 'espera voce' (vivas por projeto em cockpit2.mjs) |
 | CC-1118 | prova | - | npm test verde no Windows: 28 de 121 testes falham (shell como binario falso, EFTYPE, rsync, tar) |
-| CC-1119 | prova | - | Laco de religar do painel no Windows desiste para sempre apos 5 quedas rapidas: com disco cheio o painel ficou morto ate religar a mao |
 | CC-1120 | prova | - | Programa instalado que liga qualquer sessao ao cockpit: captura o trafego, registra pastas pela bandeja, sincroniza com a VPS |
 | CC-1121 | prova | - | Painel do PC fica lento (60 s por resposta) minutos depois de ligar |
-| CC-1122 | prova | - | PC e VPS escolhem o mesmo numero de item no backlog: o numero novo passa a considerar o maior que veio da outra maquina |
 | CC-1124 | prova | - | Tarefas e atividades do cockpit entram, andam e saem sozinhas, e o cockpit cobra o Felipe so quando precisa, de forma limpa |
-| CC-1125 | prova | - | Linha solta de ponta a ponta no meio do cockpit: a alca do painel lateral aparece com o painel fechado |
-| CC-1126 | prova | - | Varredura do backlog roda no PC e na VPS ao mesmo tempo e o git bate a cada pull; so uma maquina pode gravar |
 | CC-1127 | definida | - | VPS e PC commitam o que a outra maquina deixou sem commit: item criado na VPS fica fora do git e bate a cada pull |
-| CC-1128 | prova | - | painel velho falso quando o commit so mudou documentos |
-| CC-1129 | prova | - | Comando de encerrar sessao confere o painel do tmux antes de marcar e avisa quando nao alcanca (conserto vindo da VPS) |
-| CC-1130 | prova | - | Cockpit avisa quando a memoria disponivel cai abaixo de 4 GB, com quem mais pesa |
 | CC-1131 | prova | - | Codex dentro do cockpit: ver as sessoes e responder pelo cockpit |
 | CC-1132 | definida | - | Companheiro ativo: Haiku que acompanha projetos e backlog, caca erros, manda agentes atras dos complexos, resume e cobra decisoes |
-| CC-1133 | prova | - | Ouvido prende toda chamada claude -p do PC (arquiteto, textos, conferencias): sair sem armar quando o pai e uma chamada nao interativa |
 
 ## coderoom
 
@@ -244,8 +219,6 @@
 | CC-939 | prova | - | print da revisao tem que passar pelo login: hoje sai sempre a tela de entrada porque o robo so abre o endereco |
 | CC-978 | travado | - | Cartão da conversa do Coderoom mostra o checklist do próprio agente (o agy hoje não grava o texto das tarefas) |
 | CC-979 | prova | - | Robô dá o pedido por falho quando o projeto não tem etapa de build nem página pronta para foto, com o trabalho feito |
-| CC-980 | prova | - | Conversa de micro tarefa reprovada ou cancelada também vai para os arquivados: o projeto fica com uma conversa só, a do robô |
-| CC-1024 | prova | - | Medir lado a lado o mesmo pedido pequeno no opencode do terminal e no robo do Coderoom, mesmo modelo: tempo, falhas e resultado |
 | CC-1026 | prova | - | Opencode no Coderoom confere o proprio trabalho: liberar print e navegador, mantendo a trava do projeto |
 | CC-1027 | definida | - | Modo terminal no Coderoom: pedido inteiro numa sessao so do opencode, robo confere so no fim |
 | CC-1028 | prova | - | Robo do Coderoom fotografa app de servidor sem pasta de build: sobe o app e confere a tela, em vez de desistir |
@@ -255,11 +228,11 @@
 | id | estado | peso | o que é |
 |---|---|---|---|
 | CC-834 | definida · 10 de 11 | - | o fluxo de projeto vira código: cada tarefa é um objeto que guarda o debate dele e anda sozinho, sem IA onde dá |
-| CC-848 | definida · 1 de 6 | - | Nisaba no cockpit inteiro: botão no Coderoom, tela do pedido, regras em toda sessão, conferência por projeto |
+| CC-848 | definida · 3 de 6 | - | Nisaba no cockpit inteiro: botão no Coderoom, tela do pedido, regras em toda sessão, conferência por projeto |
 | CC-853 | prova | - | visualizações do backlog em dado: kanban melhor e roteiro animado com marcos, meio soft-gamified |
 | CC-860 | prova | - | skill do Nisaba: a sessão do próprio projeto avalia e instala o sistema nele, aos poucos |
 | CC-864 | prova | - | guia completo do Nisaba com analogias, do nascimento de um projeto ao pedido fechado, com um app de finanças pessoais como exemplo |
-| CC-1095 | prova | - | Prova automática: o robô tira print das telas dos itens em prova e monta a carta no Revisar um por um para ele aprovar |
+| CC-1095 | andando | - | Prova automática: o robô tira print das telas dos itens em prova e monta a carta no Revisar um por um para ele aprovar |
 | CC-1099 | prova | - | Correção pedida por gancho aparece no chat como resposta a quem ele não vê; simplificar |
 | CC-1100 | definida | - | Uma sessão por frente: o cockpit abre a sessão da frente com o briefing, grava o HANDOFF e abre a próxima quando ela fecha |
 | CC-1101 | definida | - | Aviso de contexto cheio: passou de 40% da janela, o cockpit avisa que é hora de fechar a frente e abrir a próxima |
@@ -278,6 +251,5 @@
 
 | id | estado | peso | o que é |
 |---|---|---|---|
-| CC-1057 | prova | - | fila do agente lista prova que espera o olho dele como trabalho que o agente faz sozinho |
-| CC-1088 | definida | - | Gravar no backlog regera o ROADMAP gerado: hoje só o comando lugar regera e o teste geral quebra a cada novo/mover |
+| CC-1088 | andando | - | Gravar no backlog regera o ROADMAP gerado: hoje só o comando lugar regera e o teste geral quebra a cada novo/mover |
 | CC-1115 | prova | - | npm test vermelho: pytest da conferência não roda no Windows, rota sem chamada no test-cockpit2, teste do Tinder preso a LF |

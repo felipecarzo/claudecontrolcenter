@@ -313,6 +313,12 @@ export function gravar(itens, arquivo = caminhoPadrao()) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true })
   fs.writeFileSync(tmp, corpo, 'utf8')
   fs.renameSync(tmp, arquivo)
+  /* CC-1088: o ROADMAP é gerado do backlog, então toda gravação o regera. Só quando o arquivo é o docs/backlog.jsonl de
+     um projeto; regerarRoadmap só lê o backlog (não chama gravar), então não há laço. */
+  const docs = path.dirname(path.resolve(arquivo))
+  if (path.basename(arquivo) === 'backlog.jsonl' && path.basename(docs) === 'docs') {
+    try { regerarRoadmap(path.dirname(docs)) } catch { /* o backlog já está gravado; o ROADMAP defasado o teste acusa */ }
+  }
   return ordem.length
 }
 

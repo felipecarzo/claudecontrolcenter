@@ -1837,6 +1837,55 @@ switch (cmd) {
     break
   }
 
+  /**
+   * `cc caixa`: a caixa de entrega do projeto onde o comando roda.
+   *
+   * Pedido dele em 16/12: trabalhar por entrega que ele testa no mesmo dia, em
+   * vez de uma lista que só cresce. O desenho está em `docs/produto/CAIXAS.md`.
+   *
+   * Sem subcomando mostra a caixa, que é o uso de todo dia: a sessão pergunta
+   * "o que estou entregando" antes de escolher o que fazer.
+   */
+  case 'caixa': {
+    const CX = await import('./src/caixaEntrega.mjs')
+    const sub = arg
+    const valorDe = (nome) => {
+      const i = argv.indexOf(`--${nome}`)
+      return i >= 0 ? argv[i + 1] : null
+    }
+    const dir = process.cwd()
+    const diga = (r) => {
+      if (!r.ok) { console.log(`  recusado: ${r.erro}`); process.exitCode = 1; return }
+      console.log(`  ${CX.resumo(r.caixa)}`)
+    }
+
+    if (sub === 'abrir') {
+      diga(CX.abrir(dir, {
+        titulo: argv[argv.indexOf('abrir') + 1],
+        prova: valorDe('prova'),
+        itens: (valorDe('itens') || '').split(',').map((s) => s.trim()).filter(Boolean),
+      }))
+    } else if (sub === 'entregar') {
+      diga(CX.entregar(dir))
+    } else if (sub === 'fechar') {
+      diga(CX.fechar(dir, { nota: valorDe('nota') || '' }))
+    } else if (sub === 'devolver') {
+      diga(CX.devolver(dir, { fala: valorDe('fala') || '' }))
+    } else if (sub === 'todas') {
+      const lista = CX.todas()
+      if (!lista.length) console.log('  nenhum projeto tem caixa ainda')
+      for (const c of lista) console.log(`  ${c.projeto.padEnd(18)} ${CX.resumo(c.aberta)}`)
+    } else {
+      const { aberta, fechadas } = CX.ler(dir)
+      console.log(`  ${CX.resumo(aberta)}`)
+      if (aberta?.itens?.length) console.log(`  itens: ${aberta.itens.join(', ')}`)
+      if (aberta?.voltas?.length) console.log(`  voltou ${aberta.voltas.length}x; a última: "${aberta.voltas.at(-1).fala}"`)
+      console.log(`  fechadas: ${fechadas.length}`)
+      if (!aberta) console.log('\n  abrir: cc caixa abrir "o que muda para ele" --prova "o que ele vê ao testar" --itens CC-1,CC-2')
+    }
+    break
+  }
+
   case 'backlog': {
     const B = await import('./src/backlog.mjs')
     /* CC-989, relato da sessão do dengonator (DN-61): o aviso de modelo só saía na abertura e na compactação da sessão,
@@ -1845,7 +1894,7 @@ switch (cmd) {
       if (i?.estado !== 'EM') return
       try {
         const MO = await import('./src/modelo.mjs')
-        const o = MO.orientar(i, MO.modeloDaSessao({}, process.cwd()))
+        const o = MO.orientar(i, MO.modeloDaSessao({ transcript_path: (await import('./src/custoItem.mjs')).transcritoDe(process.env.CLAUDE_CODE_SESSION_ID) }, process.cwd()))
         if (o && o.acao && o.acao !== 'seguir') console.log(`  MODELO: ${o.texto}\n`)
       } catch { /* aviso nunca impede mover */ }
     }
