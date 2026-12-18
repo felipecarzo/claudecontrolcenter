@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-175 abertos, 974 fechados, 1149 no total. Gerado em 2026-12-17.
+174 abertos, 975 fechados, 1149 no total. Gerado em 2026-12-18.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -94,7 +94,7 @@
 | CC-1016 | prova | - | gaveta do sprint abre duas vezes na animacao |
 | CC-1017 | prova | - | nova ideia por atalho abre no projeto do que esta selecionado na tela (sessao, projeto, conversa) |
 | CC-1021 | prova | - | digitar com o cursor num campo fora da vista rola a tela ate o campo |
-| CC-1023 | andando | - | trocar 'o raciocinio' por 'como cheguei la' no estilo de toda sessao e no gancho do separador (suspeita do aviso reasoning extraction) |
+| CC-1023 | prova | - | trocar 'o raciocinio' por 'como cheguei la' no estilo de toda sessao e no gancho do separador (suspeita do aviso reasoning extraction) |
 | CC-1031 | definida | - | painel: primeira leitura depois de religar leva 34 a 39 s, e a montagem por tras gasta 1,3 a 2 s em terminais e conversas |
 | CC-1032 | definida | - | Skill /framework que escolhe e troca sozinha o modo do framework ideal para a tarefa do momento |
 | CC-1035 | prova | - | carta do Tinder com o texto atual preenchido para editar, em vez de escrever o texto novo na nota |
@@ -104,7 +104,6 @@
 | CC-1045 | prova | - | hooks de parada fazem ele esperar 6,4 s por resposta (95 cortes do quadro-guard): achar e cortar o que pesa |
 | CC-1046 | prova | - | aba Hooks em portugues claro: o que cada hook faz com ele, colunas explicadas, barrada em frase inteira |
 | CC-1047 | definida | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
-| CC-1048 | prova | - | aba Hooks diz o que CADA hook faz, nao so o tipo |
 | CC-1052 | prova | - | painel a conversa das Sessoes vira o Claude Code em app: comandar a sessao com conversa formatada, perguntas em opcoes, barra e modelo |
 | CC-1053 | prova | - | no celular a conversa da sessao abre em tela cheia como o app, minimiza para uma pilula fixa no topo, e a tela nao pula mais para o topo |
 | CC-1084 | definida | - | Painel demora uns 27 min para subir: lê inteira a conversa de 191 MB da vr_apps e já caiu por falta de memória |

@@ -32,6 +32,18 @@ export function nomeDoHook(cmd) {
   if (m) return m[1]
   return s.split(/\s+/).pop()?.split('/').pop()?.slice(0, 60) || '?'
 }
+/* CC-1048, achado em 17/12: onze linhas da aba apareciam como "sem descrição", com nomes `1`, `2`, `3`… e `callback`.
+   Não eram ganchos sem texto: são os rótulos que o próprio Claude Code dá ao devolver uma resposta (`command hook 1`),
+   e a última palavra do comando é o número. O nome de verdade está no começo do texto devolvido, entre colchetes
+   (`[conferente] …`), que é como os nossos guardas se apresentam. Sem isto, 19 mil disparos ficavam espalhados em nove
+   linhas anônimas em vez de somarem no guarda certo. */
+export const ROTULO_INTERNO = /^(?:command hook \d+|callback|hook \d+)$/i
+export function nomeDeDentro(cmd, texto) {
+  const nome = nomeDoHook(cmd)
+  if (!ROTULO_INTERNO.test(String(cmd || '').trim()) && !/^\d+$/.test(nome)) return nome
+  const m = /^\s*\[([\w.\- ]{2,40})\]/.exec(String(texto || ''))
+  return m ? m[1].trim().split('/').pop() : nome
+}
 const projetoDe = (cwd) => path.basename(String(cwd || '')).replace(/^(VPS|PC)_/, '') || '?'
 
 /* CC-1049, pedido dele: quanto token cada hook custa. O Claude Code não grava token por hook, só por resposta; aqui é
@@ -69,7 +81,7 @@ export function eventosDoTexto(texto) {
             const t = partes[i + 1].trim()
             ev.push({ em, projeto, evento: 'Stop', hook: partes[i].split('/').pop(), comando: m[1], barrou: true, texto: t.slice(0, 400), chars: t.length })
           }
-        } else ev.push({ em, projeto, evento: 'Stop', hook: nomeDoHook(m[1]), comando: m[1], barrou: true, texto: m[2].slice(0, 400), chars: m[2].length })
+        } else ev.push({ em, projeto, evento: 'Stop', hook: nomeDeDentro(m[1], m[2]), comando: m[1], barrou: true, texto: m[2].slice(0, 400), chars: m[2].length })
       }
     } else if (a?.type === 'hook_success' && a.hookEvent !== 'Stop') {
       ev.push({ em, projeto, evento: a.hookEvent || a.hookName, hook: nomeDoHook(a.command), comando: a.command, ms: Number(a.durationMs) || null, codigo: a.exitCode, chars: charsDoSucesso(a) })
@@ -163,7 +175,12 @@ const FORA = {
   'session-start-profiler': ['Medição da abertura', 'Só mede quanto a abertura da conversa demora.'],
   'claude-hook': ['Hook interno de um plugin', 'Hook de um plugin instalado no Claude Code (não é deste painel).'],
   parada: ['Conferência do fim da resposta', 'Roda todas as conferências do fim da resposta de uma vez; cada uma aparece na lista com o próprio tempo.'],
+  callback: ['Aviso do próprio Claude Code', 'Não é um gancho nosso: é o jeito do Claude Code avisar que uma conferência rodou.'],
+  'titulo-terminal': ['Nome do projeto na aba', 'Escreve o nome do projeto no título da janela do terminal. Não impede nada.'],
+  validate_mp_credentials: ['Chaves do Mercado Pago', 'De um plugin instalado, não deste painel: confere as chaves do Mercado Pago antes de usar.'],
 }
+/* O que mostrar quando o Claude Code devolveu só a posição (`command hook 3`) e o texto não trazia o nome do guarda. */
+const SEM_NOME = ['Conferência sem nome no registro', 'Uma conferência do fim da resposta que o Claude Code registrou só pela posição, sem dizer qual era.']
 let catalogo = null
 export async function catalogoDosHooks() {
   if (catalogo) return catalogo
@@ -185,7 +202,7 @@ export function frasePrincipal(t) {
 /** Título e explicação simples de cada hook. */
 export function explicar(hooks, cat = new Map()) {
   return hooks.map((h) => {
-    const c = cat.get(h.hook); const fora = FORA[h.hook]
+    const c = cat.get(h.hook); const fora = FORA[h.hook] || (/^\d+$/.test(String(h.hook)) ? SEM_NOME : null)
     // CC-1047: a explicação própria do hook vence a frase por tipo, que era igual para 28 deles
     return { ...h, titulo: c?.label || fora?.[0] || h.hook, oQueFaz: EXPLICA[h.hook] || (c && FAZ[c.nivel]) || fora?.[1] || 'Hook sem descrição no catálogo do painel.',
       ultimas: h.ultimas.map((u) => ({ ...u, frase: frasePrincipal(u.texto) })) }
