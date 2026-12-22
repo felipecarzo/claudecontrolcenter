@@ -204,7 +204,7 @@
 | CC-1127 | definida | - | VPS e PC commitam o que a outra maquina deixou sem commit: item criado na VPS fica fora do git e bate a cada pull |
 | CC-1131 | prova | - | Codex dentro do cockpit: ver as sessoes e responder pelo cockpit |
 | CC-1132 | definida | - | Companheiro ativo: Haiku que acompanha projetos e backlog, caca erros, manda agentes atras dos complexos, resume e cobra decisoes |
-| CC-1194 | prova | - | O envio do PC para a VPS estoura 10 s com a varredura de horas, e cc sincronia diz que não está ligado com tudo ligado |
+| CC-1194 | andando | - | O envio do PC para a VPS estoura 10 s com a varredura de horas, e cc sincronia diz que não está ligado com tudo ligado |
 
 ## coderoom
 

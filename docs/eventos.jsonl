@@ -1940,3 +1940,5 @@
 {"em":"2026-12-21T23:26:47.103Z","tipo":"criada","id":"CC-1193","estado":"B1"}
 {"em":"2026-12-22T04:55:26.230Z","tipo":"criada","id":"CC-1194","estado":"EM","texto":"O envio do PC para a VPS (empurrar, federação) estoura o limite de 10 segundos quando leva a varredura de horas (comTempo true)"}
 {"em":"2026-12-22T05:14:34.283Z","tipo":"estado","id":"CC-1194","de":"EM","para":"PR","porque":"o commit e523da6 cita CC-1194","por":"robo"}
+{"em":"2026-12-22T05:47:15.109Z","tipo":"estado","id":"CC-1194","de":"PR","para":"EM"}
+{"em":"2026-12-22T05:47:15.638Z","tipo":"medida","id":"CC-1194","estado":"EM","sessao":"c1b78d7a-4d48-42d0-b2a3-d00bf14d0e19","tokens":10167392,"porModelo":{"claude-opus-5-5":1819689,"claude-sonnet-5-5":9112554}}

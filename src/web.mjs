@@ -914,8 +914,9 @@ export async function empurrar({ comTempo = null, comPastas = null } = {}) {
     maioresIds: await maioresIdsDaqui(),
   })
   ultimoEnvioEm = Date.now()
-  /* O envio com a varredura de horas é muito maior que o leve: tem limite próprio (60 s contra 10 s). */
-  const r = await enviarPacote({ enviarPara, token, pacote, ...(tempo ? { limiteMs: LIMITE_ENVIO_COM_TEMPO_MS } : {}) })
+  /* O envio completo pesa ~760 KB (medido em 22/12, sem as horas) e a VPS leva de 1 a 17 s para recebê-lo:
+     todo completo tem 60 s. Só o leve (55 KB, ~1 s) fica com 10 s. */
+  const r = await enviarPacote({ enviarPara, token, pacote, limiteMs: LIMITE_ENVIO_COM_TEMPO_MS })
   if (tempo && !r?.ok && /timeout|aborted/i.test(String(r?.erro || ''))) tempoAdiadoAte = agora + ADIA_TEMPO_APOS_ESTOURO_MS
   if (r?.ok && pacote.pastas) pastasEnviadas = true
   /* CC-735: a outra ponta diz se ele está olhando o painel de lá agora. Com
@@ -5509,9 +5510,16 @@ export function startWeb({ port = 8099, tries = 10 } = {}) {
 
       const { token, enviarPara } = readConfig().federacao || {}
       if (token && enviarPara) {
-        const timer = setInterval(() => { empurrar().catch(() => {}) }, 30_000)
+        /* Um completo por vez: ele pesa ~760 KB e leva até 60 s; dois juntos disputam a mesma banda. */
+        let completoRodando = false
+        const rodarCompleto = () => {
+          if (completoRodando) return
+          completoRodando = true
+          empurrar().catch(() => {}).finally(() => { completoRodando = false })
+        }
+        const timer = setInterval(rodarCompleto, 30_000)
         timer.unref() // não pode segurar o processo de pé sozinho
-        empurrar().catch(() => {}) // um primeiro envio, para não esperar meio minuto
+        rodarCompleto() // um primeiro envio, para não esperar meio minuto
         /* CC-735: com pedido de permissão aberto, o ciclo cai de 30 s para 2 s,
            nos dois sentidos (o pedido sobe, a resposta desce na carona). E
            enquanto ele olha o painel da outra máquina, este painel conta como
