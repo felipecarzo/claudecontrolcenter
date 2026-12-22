@@ -1619,11 +1619,17 @@ export function montarPacote({
   }
 }
 
+/* 22/12: o envio leve (só sessões) responde em 0,4 s, mas o completo com a varredura de horas estourava os 10 s a
+   cada ciclo ("The operation was aborted due to timeout"). O leve segue com 10 s; quem leva a varredura passa
+   `LIMITE_ENVIO_COM_TEMPO_MS`. */
+export const LIMITE_ENVIO_MS = 10_000
+export const LIMITE_ENVIO_COM_TEMPO_MS = 60_000
+
 /**
  * Empurra o pacote para o servidor. Nunca lança: se a rede cair, o painel local
  * segue inteiro e a próxima tentativa resolve.
  */
-export async function enviar({ enviarPara, token, pacote, semRetrato = false }) {
+export async function enviar({ enviarPara, token, pacote, semRetrato = false, limiteMs = LIMITE_ENVIO_MS }) {
   if (!enviarPara || !token) return { ok: false, erro: 'federação não configurada' }
   /* CC-1120: aqui e não em quem chama, para o envio leve, o completo e o `cc reportar` levarem igual. */
   let levar = []
@@ -1642,7 +1648,7 @@ export async function enviar({ enviarPara, token, pacote, semRetrato = false }) 
          ele é o pacote inteiro da outra máquina, e já volta no envio completo. */
       headers: { 'content-type': 'application/json', 'x-cc-token': token, ...(semRetrato ? {} : { 'x-cc-quer-retrato': '1' }) },
       body: corpo,
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(limiteMs),
     })
     /* O CORPO da resposta importa desde o CC-166: é por ele que voltam os
        pedidos guardados para esta máquina, e é a única direção possível

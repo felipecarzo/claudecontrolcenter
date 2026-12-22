@@ -846,4 +846,24 @@ ok('pacote sobrevive ao ida e volta por JSON')
   ok('aberta, permissao e porPrograma atravessam de uma máquina para a outra')
 }
 
+/* CC-1194: o envio tem limite de tempo próprio. Servidor local que demora 400 ms: com 100 ms de limite estoura,
+   com 5 s passa. É o que separa o envio leve (10 s) do envio com a varredura de horas (60 s). */
+{
+  const http = await import('node:http')
+  const { enviar, LIMITE_ENVIO_MS, LIMITE_ENVIO_COM_TEMPO_MS } = await import('./src/federacao.mjs')
+  const srv = http.createServer((req, res) => { req.resume(); setTimeout(() => { res.setHeader('content-type', 'application/json'); res.end('{"ok":true}') }, 400) })
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+  const alvo = `http://127.0.0.1:${srv.address().port}`
+  const pacote = montarPacote({ maquina: PC, jobs: [] })
+  const curto = await enviar({ enviarPara: alvo, token: 'x', pacote, limiteMs: 100 })
+  assert.equal(curto.ok, false)
+  assert.match(String(curto.erro), /timeout|aborted/i, 'estourar o tempo vira erro com a palavra timeout ou aborted')
+  const longo = await enviar({ enviarPara: alvo, token: 'x', pacote, limiteMs: 5_000 })
+  assert.equal(longo.ok, true, 'com limite maior o mesmo envio chega')
+  assert.equal(LIMITE_ENVIO_MS, 10_000)
+  assert.ok(LIMITE_ENVIO_COM_TEMPO_MS > LIMITE_ENVIO_MS, 'o envio com a varredura de horas tem mais tempo que o leve')
+  srv.close()
+  ok('envio respeita o limite de tempo que recebe, e o com varredura tem mais tempo que o leve')
+}
+
 console.log(`\n${n} grupos de asserção passaram`)

@@ -1715,11 +1715,13 @@ switch (cmd) {
     }
 
     const f = d.empurrando || {}
-    const temConfig = Boolean(d.token && d.enviandoPara)
+    /* `token` só vai para a página do navegador (mesma origem); para o terminal o painel entrega `configurada`.
+       Ler `token` aqui dava "NÃO está ligado" com tudo ligado (medido em 22/12). */
+    const temConfig = Boolean(d.configurada && d.enviandoPara)
     console.log('')
     if (!temConfig) {
       console.log('  ⛔ o ciclo de 30 segundos NÃO está ligado nesta máquina.')
-      console.log(`     endereço: ${d.enviandoPara || 'não configurado'}   senha: ${d.token ? 'ok' : 'não configurada'}`)
+      console.log(`     endereço: ${d.enviandoPara || 'não configurado'}   senha: ${d.configurada ? 'ok' : 'não configurada'}`)
       console.log('\n  Ele só liga com os dois. Sem isso não há erro nem aviso: o painel funciona igual,')
       console.log('  e nada viaja. Configurar: node cc.mjs federar <endereço> <senha>\n')
       break
@@ -1756,7 +1758,7 @@ switch (cmd) {
       try { agora = await buscar() } catch { continue }
       const e = agora.empurrando || {}
       if (e.em && e.em !== antes) {
-        console.log(`\n  ✅ empurrou de novo às ${new Date(e.em).toLocaleTimeString('pt-BR')}, ${Math.round((e.em - antes) / 1000)}s depois do anterior.`)
+        console.log(`\n  ✅ empurrou de novo às ${new Date(e.em).toLocaleTimeString('pt-BR')}, ${antes ? `${Math.round((e.em - antes) / 1000)}s depois do anterior` : 'o primeiro desde que o painel subiu'}.`)
         console.log(`     ${e.ok ? 'deu certo' : 'FALHOU: ' + (e.erro || 'sem motivo')}, com ${e.jobs ?? '?'} sessões.\n`)
         break
       }
@@ -2148,6 +2150,38 @@ switch (cmd) {
         const i = B.especificar(id, { pronto: valorDe('pronto'), conferir: valorDe('conferir') })
         console.log(`\n  ${i.id} especificado\n    pronto: ${i.pronto}\n    conferir: ${i.conferir}\n`)
       } catch (e) { console.log(`\n  não especifiquei: ${e.message}\n`); process.exitCode = 1 }
+      break
+    }
+    /* CC-1193: troca só a frente de tarefas que já existem (uma ou várias), sem mexer em número, histórico nem estado.
+       Antes não havia jeito: tarefa criada sem frente ficava solta no mapa, e o Nisaba barra editar o jsonl à mão.
+       Mora aqui e não em src/backlog.mjs porque aquele arquivo está reservado por outra rota. */
+    if (sub === 'frente') {
+      const ids = []
+      for (const a of argv.slice(argv.indexOf(sub) + 1)) { if (a.startsWith('--')) break; ids.push(a) }
+      const para = (valorDe('para') || '').trim()
+      if (!ids.length || !para) { console.log('\n  uso: node cc.mjs backlog frente <ID> [<ID>...] --para "<frente>"\n'); break }
+      try {
+        const arq = B.caminhoPadrao()
+        const { itens } = B.ler(arq)
+        const naoAchei = ids.filter((id) => !itens.some((x) => x.id === id))
+        if (naoAchei.length) throw new Error(`não achei ${naoAchei.join(', ')}`)
+        // mesma regra do `backlog novo`: com catálogo, a frente tem de estar nele; sem catálogo, qualquer texto vale
+        const { catalogoDe, ehFrente, listaDeFrentes } = await import('./src/frentes.mjs')
+        const catalogo = catalogoDe(arq)
+        if (!ehFrente(para, catalogo)) throw new Error(`frente "${para}" fora do catálogo do projeto: ${listaDeFrentes(catalogo)}`)
+        const eventos = []
+        for (const id of ids) {
+          const k = itens.findIndex((x) => x.id === id)
+          const antes = itens[k].frente || '(sem frente)'
+          if (itens[k].frente === para) { console.log(`  ${id} já está em "${para}"`); continue }
+          itens[k] = { ...itens[k], frente: para, mexido: B.diaLocal() }
+          eventos.push({ tipo: 'nota', id, de: 'felipe', texto: `frente: de "${antes}" para "${para}"` })
+        }
+        if (!eventos.length) { console.log(''); break }
+        B.gravar(itens, arq) // regera o ROADMAP como toda gravação
+        B.registrar(eventos, arq)
+        console.log(`\n  ${eventos.map((e) => e.id).join(', ')} → frente "${para}"\n`)
+      } catch (e) { console.log(`\n  recusado: ${e.message}\n`); process.exitCode = 1 }
       break
     }
     /* CC-1122: troca o id de um item (e dos eventos dele) quando PC e VPS escolheram o mesmo número. */

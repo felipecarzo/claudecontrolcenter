@@ -39,7 +39,7 @@ let caminhoLista = null
 let sprintsConta = null
 import { adivinhar as adivinharProjeto, criar as criarPedido, detalhar as detalharPedido, listar as listarPedidos } from './pedidos.mjs'
 import {
-  LIMITE_PACOTE, enviar as enviarPacote, gravarPacote, lerPacotes, maquinasConhecidas,
+  LIMITE_PACOTE, LIMITE_ENVIO_COM_TEMPO_MS, enviar as enviarPacote, gravarPacote, lerPacotes, maquinasConhecidas,
   mesclar, mesclarTempo, montarPacote, validarPacote, pedirSessao, pegarPedidos, resumirBacklogs,
   pedirPermissao, ID_GANCHO, DECISOES_REMOTAS,
   pedirMensagem, maquinaDaConversa, ID_CONVERSA, TECLAS_REMOTAS, cicloCurto, conversaDeOutraMaquina, entregarMensagemRemota,
@@ -585,6 +585,10 @@ function usoDaConta(local, pacotes) {
 let ultimoTempoEnviado = 0
 let pastasEnviadas = false // CC-861: as pastas de projeto já chegaram ao cofre neste processo
 const INTERVALO_TEMPO_MS = 10 * 60 * 1000
+/* 22/12: envio com a varredura que estoura o tempo não pode refazer a varredura a cada 30 s. Só falha por TEMPO
+   adia (5 min); rede caída continua tentando de novo, como decidido no CC-208. */
+let tempoAdiadoAte = 0
+const ADIA_TEMPO_APOS_ESTOURO_MS = 5 * 60 * 1000
 
 /* CC-353: os servidores locais também viajam.
  *
@@ -779,7 +783,7 @@ export async function empurrar({ comTempo = null, comPastas = null } = {}) {
   const meus = s.jobs.filter((j) => j.origem?.id === s.maquina.id)
 
   const agora = Date.now()
-  const mandarTempo = comTempo ?? (agora - ultimoTempoEnviado > INTERVALO_TEMPO_MS)
+  const mandarTempo = comTempo ?? (agora - ultimoTempoEnviado > INTERVALO_TEMPO_MS && agora >= tempoAdiadoAte)
   let tempo = null
   if (mandarTempo) {
     try {
@@ -910,7 +914,9 @@ export async function empurrar({ comTempo = null, comPastas = null } = {}) {
     maioresIds: await maioresIdsDaqui(),
   })
   ultimoEnvioEm = Date.now()
-  const r = await enviarPacote({ enviarPara, token, pacote })
+  /* O envio com a varredura de horas é muito maior que o leve: tem limite próprio (60 s contra 10 s). */
+  const r = await enviarPacote({ enviarPara, token, pacote, ...(tempo ? { limiteMs: LIMITE_ENVIO_COM_TEMPO_MS } : {}) })
+  if (tempo && !r?.ok && /timeout|aborted/i.test(String(r?.erro || ''))) tempoAdiadoAte = agora + ADIA_TEMPO_APOS_ESTOURO_MS
   if (r?.ok && pacote.pastas) pastasEnviadas = true
   /* CC-735: a outra ponta diz se ele está olhando o painel de lá agora. Com
      isso o gancho daqui espera a resposta dele em vez de sair calado. */
@@ -1352,6 +1358,32 @@ const THREE_CACHE = new Map() // CC-1063: os dois arquivos do three.js, lidos um
 const send = (res, code, body, type = 'application/json') => {
   res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' })
   res.end(typeof body === 'string' ? body : JSON.stringify(body))
+}
+
+/* CC-1138: lê GET /dados do programa da fila do PC (~/.claude/fila/painel.mjs). Ele recusa Host diferente de
+   127.0.0.1:4777, e por isso a porta nunca sai da máquina: quem vê é a tela do painel, atrás do login.
+   Desligado, sobe ele uma vez por minuto no máximo, sem janela. */
+let filaPcSubiuEm = 0
+async function filaPc() {
+  const prog = path.join(casaClaude(), 'fila', 'fila.mjs')
+  if (!fs.existsSync(prog)) return { existe: false }
+  const ler = () => new Promise((ok) => {
+    const q = http.get({ host: '127.0.0.1', port: 4777, path: '/dados', timeout: 8000 }, (r) => {
+      let b = ''
+      r.on('data', (c) => { b += c })
+      r.on('end', () => { try { ok(r.statusCode === 200 ? JSON.parse(b) : null) } catch { ok(null) } })
+    })
+    q.on('error', () => ok(null))
+    q.on('timeout', () => { q.destroy(); ok(null) })
+  })
+  let d = await ler()
+  if (!d && Date.now() - filaPcSubiuEm > 60000) {
+    filaPcSubiuEm = Date.now()
+    spawn(process.execPath, [prog, 'painel'], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
+    await new Promise((r) => setTimeout(r, 2500))
+    d = await ler()
+  }
+  return d ? { existe: true, ...d } : { existe: true, erro: 'o programa da fila não respondeu, e foi pedido para ele subir' }
 }
 
 /** Junta o corpo, com teto contra payload absurdo, e devolve o JSON. */
@@ -4994,6 +5026,9 @@ function handler(req, res) {
   if (url.pathname === '/api/memoria') {
     return import('./guardaMemoria.mjs').then((G) => send(res, 200, G.retrato()))
   }
+
+  // CC-1138: fila de trabalho pesado do PC e o que cada conversa faz, do programa em ~/.claude/fila (porta 4777, só 127.0.0.1).
+  if (url.pathname === '/api/fila-pc') return filaPc().then((d) => send(res, 200, d))
 
   // Sensores da máquina. Fora do stream pelo mesmo motivo da mídia: a leitura
   // da GPU spawna processo, e o tique de 2s dos agentes não pode depender disso.
