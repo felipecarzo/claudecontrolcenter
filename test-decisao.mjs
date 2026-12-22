@@ -456,4 +456,20 @@ await t('CC-726: "sempre permitir" aperta a opção de não perguntar de novo, e
   assert.equal(r.ok, false); assert.match(r.erro, /não oferece/); assert.deepEqual(log, [])
 })
 
+await t('CC-1135: sessaoAberta casa o id curto de 8 letras com a sessão viva, e nada abaixo disso', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { sessaoAberta } = await import('./src/decisao.mjs')
+  const dir = mkdtempSync(tmpdir() + '/sessoes-')
+  const ID = '07e70739-3a16-4bc9-9975-f8fa424d5808'
+  writeFileSync(dir + '/viva.json', JSON.stringify({ sessionId: ID, pid: process.pid }))
+  writeFileSync(dir + '/morta.json', JSON.stringify({ sessionId: 'deadbeef-0000-4000-8000-000000000000', pid: 2147483646 }))
+  assert.equal(sessaoAberta(ID, dir), true, 'id inteiro')
+  assert.equal(sessaoAberta('07e70739', dir), true, 'id curto de 8 letras')
+  assert.equal(sessaoAberta('07e7073', dir), false, '7 letras não casa')
+  assert.equal(sessaoAberta('aaaaaaaa-1111-4111-8111-111111111111', dir), false, 'outra sessão')
+  assert.equal(sessaoAberta('deadbeef', dir), false, 'pid morto')
+  assert.equal(sessaoAberta(ID, dir + '/nao-existe'), null, 'diretório inexistente')
+})
+
 console.log(`\n${ok} verificações das decisões pelo painel, todas passaram`)

@@ -58,7 +58,8 @@ const TETO_MS = 8000
    abrindo o gancho. Agora ela se lê sozinha, e só existe quando um fato da resposta estava errado. */
 export const NAO_REPITA = 'Ele NÃO vê este aviso, só a sua resposta acima. Se um fato dela está errado ou faltou algo que muda o '
   + 'que ele entendeu, escreva no máximo 3 linhas começando por "Correção:", dizendo o que estava errado e o certo, '
-  + 'sem citar aviso, gancho ou conferência. Se nada muda o que ele entendeu, não escreva nada.'
+  + 'sem citar aviso, gancho ou conferência, e logo depois repita o resumo inteiro (as quatro partes, ajustadas pela correção) '
+  + 'como o ÚLTIMO texto da resposta: o resumo é sempre o fim, nada fica embaixo dele. Se nada muda o que ele entendeu, não escreva nada.'
 
 /** CC-1099: só ele barra a resposta; os outros apontam forma, e isso vai para a próxima resposta, sem volta extra. */
 export const BARRAM = new Set(['conferente'])

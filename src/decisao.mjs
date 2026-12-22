@@ -34,10 +34,15 @@ import { lerTerminal, escreverTerminal, apertarTerminal, PREFIXO_TERMINAL_PC } f
    lugar (app, outro terminal) continua mandando responder direto nela. */
 export function sessaoAberta(conversa, dir = path.join(path.dirname(PROJETOS_DIR()), 'sessions')) {
   let nomes; try { nomes = fs.readdirSync(dir).filter((f) => f.endsWith('.json')) } catch { return null }
+  /* CC-1135: a federação e os jobs mandam o id curto de 8 letras; igualdade
+     estrita dava "fechada" para sessão viva. Prefixo nos dois sentidos, como
+     `casa` em federacao.mjs e ouvidoVivo em ouvido.mjs. */
+  const c = String(conversa || '')
+  const casa = (id) => typeof id === 'string' && c.length >= 8 && id.length >= 8 && (id.startsWith(c) || c.startsWith(id))
   for (const f of nomes) {
     try {
       const o = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))
-      if (o.sessionId !== conversa || !o.pid) continue
+      if (!casa(o.sessionId) || !o.pid) continue
       process.kill(o.pid, 0)
       return true
     } catch { /* registro velho ou processo morto */ }

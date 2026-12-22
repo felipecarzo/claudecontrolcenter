@@ -4,7 +4,7 @@
 
 # ROADMAP — o que está aberto neste projeto
 
-174 abertos, 975 fechados, 1149 no total. Gerado em 2026-12-18.
+203 abertos, 975 fechados, 1178 no total. Gerado em 2026-12-22.
 
 ## ⚠️ Travados, com a causa medida
 
@@ -28,6 +28,7 @@
 | CC-1147 | prova | - | Senso comum: antes de fazer, dizer o que e obvio no pedido e conferir no fim se o obvio funciona |
 | CC-1150 | ideia | - | Rotina que le as notas de atualizacao dos modelos e do Claude Code e diz qual gancho precisa mudar |
 | CC-1151 | ideia | - | Base historica de qualidade por modelo: correcoes dele, pedidos repetidos e barradas do conferente por semana e por modelo |
+| CC-1191 | andando | - | Gancho do fecho: o resumo precisa dizer o que o Felipe faz, sem nome interno, em até 5 linhas |
 
 ## projetos
 
@@ -125,6 +126,32 @@
 | CC-1162 | ideia | - | O cockpit esta complexo demais na tela e precisa ficar simples |
 | CC-1164 | ideia | - | Onze dos 53 ganchos aparecem no painel como sem descricao no catalogo |
 | CC-1165 | ideia | - | A tela de design nunca foi usada: os quatro projetos com arquivo dizem nenhuma tela desenhada |
+| CC-1166 | definida | - | Entrevista curta de quem paga e quanto a dor custa, so em projeto que vai vender |
+| CC-1167 | definida | - | Spec em seis partes fixas, com criterio de pronto sim ou nao e fora da versao 1 |
+| CC-1168 | definida | - | Spec reversa: a spec de um codigo antigo, marcando confirmado e deduzido |
+| CC-1169 | definida | - | Ordem de camadas na construcao: telas com dado falso, depois dados e login, depois pagamento |
+| CC-1170 | definida | - | Checagem automatica de teste das duas contas e dos seis caminhos tortos |
+| CC-1171 | definida | - | Reorganizar como ele gerencia projetos e agentes: muito projeto, muita IA, informacao se perdendo |
+| CC-1172 | ideia | - | Familia Maestro: cockpit vira Maestro Cockpit, orquestrador vira Maestro Orquestrador, Routia vira sistema de rotas, Nisaba vira MEAG |
+| CC-1173 | ideia | - | Definir de novo o que e o framework, separado da metodologia agil para agentes |
+| CC-1174 | ideia | - | Servidor de casa ligado o tempo todo so informa e atualiza arquivos e regras em todas as maquinas conectadas |
+| CC-1175 | ideia | - | Versao leve em linha de comando do Maestro para rodar no servidor, no lugar de um programa tipo Claude Code |
+| CC-1176 | ideia | - | Quando uma IA pede trabalho a outra, abre um chat de verdade na ferramenta dela, com o contexto do projeto, so no PC |
+| CC-1177 | ideia | - | Maestro Cockpit novo do zero como aplicativo instalado no Android, uma parte por vez, rodando junto do antigo com os mesmos dados |
+| CC-1178 | ideia | - | Caderno com leitor NFC: anotar a lapis, tirar foto, e um programa le e processa as anotacoes |
+| CC-1179 | ideia | - | App de telefone primeiro, com so o que ele usa, lendo a API do cockpit atual, que continua no PC |
+| CC-1180 | ideia | - | Design do app novo com a linguagem dos apps Ahtleta Running e Ahtleta Climbing |
+| CC-1181 | ideia | - | Ajudante dedicado a criar a linguagem visual do app em niveis atomicos |
+| CC-1182 | ideia | - | Rede segura entre as maquinas com chave de administracao, classes e permissoes |
+| CC-1183 | ideia | - | Agente isolado: quem invadir o computador nao consegue, pelo agente, mudar projeto, publicar ou fazer commit |
+| CC-1184 | ideia | - | Notebook ligado na tomada como VPS provisoria para testes de cliente, isolado, num dominio e num endereco |
+| CC-1185 | ideia | - | Separar na VPS o que esta no ar do que e desenvolvimento e cliente, com isolamento de verdade |
+| CC-1186 | definida | - | Cockpit novo: imagens de referencia de Sessoes e Projetos, mesmas funcoes, com cara de app para a rua e nao de painel |
+| CC-1187 | definida | - | Cockpit do PC manda backlog e ROADMAP de cada projeto ao cockpit da VPS a cada mudanca, sem git (pedido do coemotorista CM-487) |
+| CC-1188 | ideia | - | App do telefone: refazer a aba Sessões inteira do cockpit, com as sessões do PC e da VPS juntas, e responder a sessão por ele |
+| CC-1189 | ideia | - | Cockpit no navegador parece página carregando, menos ágil que o app nativo (CC-1121 e CC-1031 medem só o servidor) |
+| CC-1190 | definida | - | Cockpit entrega o nome do chat de cada sessao (ex.: pc_coemotorista) no /api/cockpit2, para o app do telefone mostrar |
+| CC-1192 | definida | - | O app Maestro funcionar sem o cabo, por endereço seguro com login (hoje só alcança o cockpit pelo cabo, 127.0.0.1:8100) |
 
 ## framework
 
@@ -177,6 +204,7 @@
 | CC-1127 | definida | - | VPS e PC commitam o que a outra maquina deixou sem commit: item criado na VPS fica fora do git e bate a cada pull |
 | CC-1131 | prova | - | Codex dentro do cockpit: ver as sessoes e responder pelo cockpit |
 | CC-1132 | definida | - | Companheiro ativo: Haiku que acompanha projetos e backlog, caca erros, manda agentes atras dos complexos, resume e cobra decisoes |
+| CC-1194 | prova | - | O envio do PC para a VPS estoura 10 s com a varredura de horas, e cc sincronia diz que não está ligado com tudo ligado |
 
 ## coderoom
 
@@ -229,3 +257,4 @@
 |---|---|---|---|
 | CC-1088 | prova | - | Gravar no backlog regera o ROADMAP gerado: hoje só o comando lugar regera e o teste geral quebra a cada novo/mover |
 | CC-1115 | prova | - | npm test vermelho: pytest da conferência não roda no Windows, rota sem chamada no test-cockpit2, teste do Tinder preso a LF |
+| CC-1193 | definida | - | Backlog: comando para mudar a frente de uma tarefa que ja existe |

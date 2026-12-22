@@ -45,6 +45,81 @@ if (dados?.stop_hook_active) sair()
 const cfg = await import(urlDeModulo(AQUI, '../src/config.mjs')).catch(() => null)
 if (cfg?.hookEnabled && !cfg.hookEnabled('resumo-guard')) sair()
 
+/* QUALIDADE do fecho (CC-1191, pedido dele em 21/12, vendo um fecho de cinco bolhas
+   cheias de "RQ-24", "porta 8790" e "modeloLigar HTTP 200", sem uma linha dizendo o
+   que ele fazia: "nao da p entender nada, ta mal escrito e nao me fala o que eu devo
+   fazer"). O guarda antigo só cobrava a LINHA do separador; aqui se cobra o que vem
+   depois dela. Vale para o bloco depois do separador ou, sem separador, para o último
+   bloco de 3 ou mais bolhas com rótulo em negrito (o formato do fecho que ele mostrou). */
+{
+  const f = dados?.last_assistant_message
+  const t = typeof f === 'string' ? f
+    : Array.isArray(f?.content) ? f.content.map((b) => b?.text || '').join('\n') : ''
+  const SEP = /^-{10,}\s*\/\/ resumo \/\/\s*-{10,}\s*$/m
+  let fecho = ''
+  const s = t.match(SEP)
+  if (s) fecho = t.slice(s.index + s[0].length)
+  else {
+    const n = t.split('\n').filter((l) => /^\s*[-*•]\s+\*\*[^*]+\*\*/.test(l)).length
+    if (n >= 3) fecho = t.slice(t.search(/^\s*[-*•]\s+\*\*/m))
+  }
+  const linhas = fecho.split('\n').filter((l) => l.trim())
+  if (linhas.length >= 2) {
+    /* MÉTODO DO RESUMO (CC-1191, 21/12): quatro partes com rótulo, e cada parte explica,
+       não só rotula. Ele: o resumo tem de dar contexto para ele "não ler nada e entender um
+       pouco" ou "entender um pouco e ler tudo já sabendo do que se trata". */
+    const ROTULOS = [
+      ['sobre', /sobre\s+o\s+qu[êe]/i, 10],
+      ['aconteceu', /o\s+que\s+aconteceu/i, 10],
+      ['faz', /(o\s+que\s+)?voc[êe]\s+faz/i, 4],
+      ['ler', /onde\s+ler/i, 4],
+    ]
+    const marca = (re) => new RegExp(`^[\\s>*_•-]*\\**\\s*${re.source}\\s*\\**\\s*:\\**`, 'im')
+    const achados = ROTULOS.map(([id, re]) => ({ id, m: fecho.match(marca(re)) }))
+    const faltam = achados.filter((a) => !a.m).map((a) => a.id)
+    const problemas = []
+    const NOMES = { sobre: 'Sobre o quê', aconteceu: 'O que aconteceu', faz: 'Você faz', ler: 'Onde ler' }
+    if (faltam.length) {
+      problemas.push(`faltam as partes: ${faltam.map((i) => NOMES[i]).join(', ')}. O resumo tem quatro, nesta ordem: Sobre o quê, O que aconteceu, Você faz, Onde ler.`)
+    } else {
+      const partes = {}
+      achados.forEach((a, i) => {
+        const ini = a.m.index + a.m[0].length
+        const prox = achados.slice(i + 1).map((b) => b.m.index).filter((x) => x > a.m.index)
+        partes[a.id] = fecho.slice(ini, prox.length ? Math.min(...prox) : undefined).trim()
+      })
+      for (const [id, , min] of ROTULOS) {
+        const n = (partes[id].match(/\S+/g) || []).length
+        if (n < min) problemas.push(`"${NOMES[id]}" tem ${n} palavras e precisa de pelo menos ${min}: explique, não só rotule.`)
+      }
+      /* Linha em branco entre as partes (pedido dele em 21/12): sem ela o markdown junta tudo num parágrafo só. */
+      const colados = achados.slice(1).filter((a) => !/\n[ \t]*\n[\s>*_•-]*$/.test(fecho.slice(0, a.m.index + a.m[0].search(/\S/))))
+      if (colados.length) problemas.push('as partes estão coladas. Deixe uma linha em branco entre cada uma: Sobre o quê, O que aconteceu, Você faz, Onde ler.')
+      if (!/\d/.test(partes.aconteceu)) problemas.push('"O que aconteceu" não traz número nenhum. Diga quanto, de quantos, ou o que foi medido.')
+      const VAZIA = /\b(feito|corrigido|resolvido|fechado|conclu[ií]do|ajustado|pronto|arrumado)\b/gi
+      const vazias = (partes.sobre + ' ' + partes.aconteceu).match(VAZIA) || []
+      if (vazias.length && !/\d/.test(partes.aconteceu)) problemas.push(`"${vazias[0]}" sozinho não diz o que mudou. Diga qual coisa e o que ela passou a fazer.`)
+    }
+    /* Nome de arquivo só é aceito em "Onde ler", que existe para apontar para ele. */
+    const semOndeLer = fecho.replace(/^.*onde\s+ler\s*\**\s*:.*$/gim, '')
+    const jargao = semOndeLer.match(/`[^`]+`|\b[A-Z]{2,}-\d+\b|\b[\w-]+\.(mjs|js|ts|kt|json|md|html|py)\b|\bporta\s+\d{3,5}\b|\bHTTP\s+\d{3}\b|\b[a-z]+[A-Z][A-Za-z]+\b|\bnpm\s+run\b/)
+    if (jargao) {
+      problemas.push(`o resumo usa nome interno ("${jargao[0].slice(0, 40)}"). Troque pelo que a coisa faz, em português comum. Arquivo só em "Onde ler".`)
+    }
+    if (linhas.length > 8) {
+      problemas.push(`o resumo tem ${linhas.length} linhas, o limite é 8. O detalhe fica no arquivo que "Onde ler" aponta.`)
+    }
+    if (problemas.length) {
+      console.error(
+        '[resumo-guard] O resumo não dá contexto:\n- ' + problemas.join('\n- ')
+        + '\nReescreva só o resumo, escrevendo para quem não viu a conversa: diga de que assunto se trata, o que mudou de verdade (com número e escala), '
+        + 'o passo concreto dele, e onde está o detalhe e o que ele encontra lá. A próxima volta passa.',
+      )
+      process.exit(2)
+    }
+  }
+}
+
 const E = await import(urlDeModulo(AQUI, '../src/estilo.mjs')).catch(() => null)
 if (!E) sair()
 

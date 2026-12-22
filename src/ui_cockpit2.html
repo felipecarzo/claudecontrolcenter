@@ -6665,6 +6665,7 @@
       <div class="grid-container so-uma">
         <div class="main-col">
           <div id="maq-corpo" class="bottom-grid"><p style="color:var(--text-dim);">lendo…</p></div>
+          <div id="maq-fila" style="margin-top:20px;"></div>
           <div id="maq-navegadores" style="margin-top:20px;"></div>
           <div id="maq-processos" style="margin-top:20px;"></div>
         </div>
@@ -7372,7 +7373,7 @@
             if (targetId === 'view-vps') carregarVps();
             if (targetId === 'view-servidores') { if (!SERVERS) carregarServidores(); else renderServidores(); }
             if (targetId === 'view-docker') carregarDocker();
-            if (targetId === 'view-maquina') { renderMaquina(); carregarProcessos(); carregarNavegadores(); }
+            if (targetId === 'view-maquina') { renderMaquina(); carregarProcessos(); carregarNavegadores(); carregarFilaPc(); }
             /* CC-420: a tela do Digest PEDE ao abrir, em vez de ser um botão.
                Antes ela mostrava 16 caracteres — o rótulo de um botão — com
                300 KB de dado pronto do outro lado da rota. O botão existia
@@ -9830,6 +9831,43 @@
           <button class="btn compacto" style="background:var(--red-bg);color:var(--red);" data-nav-fechar="${n.pid}">${navArmado === n.pid ? 'confirmar: fechar?' : 'fechar'}</button>
         </div>`).join('')}
       </div>`;
+    }
+
+    /* CC-1138: a fila de trabalho pesado do PC e o que cada conversa do Claude faz agora.
+       Lida do programa da fila (~/.claude/fila), pela rota do painel, então só aparece para quem passou do login.
+       Relê de 5 em 5 segundos enquanto o bloco está na tela. */
+    let FILA_PC; let filaPcRelogio = null;
+    async function carregarFilaPc() {
+      try { FILA_PC = await (await fetch('/api/fila-pc', { cache: 'no-store' })).json(); } catch { FILA_PC = { erro: 'o painel não respondeu' }; }
+      renderFilaPc();
+      if (!filaPcRelogio) filaPcRelogio = setInterval(() => {
+        const el = document.getElementById('maq-fila');
+        if (el && el.offsetParent !== null && !document.hidden) carregarFilaPc();
+      }, 5000);
+    }
+    function renderFilaPc() {
+      const alvo = document.getElementById('maq-fila');
+      if (!alvo) return;
+      const d = FILA_PC;
+      const cor = { trabalhando: 'var(--green)', parada: 'var(--amber)', pergunta: 'var(--amber)', semsinal: 'var(--red)' };
+      const linha = (titulo, estado, linhas) => `<div style="padding:10px 0 10px 12px;border-top:1px solid var(--border);border-left:4px solid ${cor[estado] || 'var(--border)'};">
+        <b>${esc(titulo)}</b>${linhas.filter(Boolean).map((l) => `<div style="color:var(--text-dim);margin-top:4px;">${esc(l)}</div>`).join('')}</div>`;
+      let corpo;
+      if (!d) corpo = '<p style="color:var(--text-dim);">lendo a fila…</p>';
+      else if (d.existe === false) corpo = '<p style="color:var(--text-dim);">Esta máquina não tem o programa da fila. Ele existe só no PC, em ~/.claude/fila.</p>';
+      else if (d.erro) corpo = `<p style="color:var(--text-dim);">Não deu para ler a fila: ${esc(d.erro)}.</p>`;
+      else {
+        const fila = d.fila?.length ? d.fila.map((t) => linha(t.titulo, t.cls, t.linhas || [])).join('') : '<p style="color:var(--text-dim);">Nada rodando nem esperando na fila.</p>';
+        const ag = d.agentes?.length ? d.agentes.map((a) => linha(a.nome, a.estado, [
+          `${a.rotulo}, há ${a.ha} min. Projeto: ${a.projeto || 'sem projeto'}`,
+          a.pedido && 'Último pedido: ' + a.pedido,
+          a.estado === 'trabalhando' && a.fazendo && 'Fazendo agora: ' + a.fazendo,
+          a.fala && 'Última fala: ' + a.fala,
+        ])).join('') : '<p style="color:var(--text-dim);">Nenhuma conversa do Claude nas últimas 12 horas.</p>';
+        corpo = `<h3 style="margin:6px 0;">Trabalho pesado</h3>${fila}<h3 style="margin:16px 0 6px;">Conversas do Claude nas últimas 12 horas</h3>${ag}
+          <p style="color:var(--text-dim);font-size:12px;margin-top:10px;">Atualizado ${new Date().toLocaleTimeString('pt-BR')}. Conversa parada pode ter um comando rodando em segundo plano.</p>`;
+      }
+      pintar(alvo, `<div class="card"><h2>FILA DO PC E O QUE CADA AGENTE FAZ</h2>${corpo}</div>`);
     }
 
     const cauda = (p, n = 42) => (p.length > n ? '…' + p.slice(-(n - 1)) : p);
@@ -19772,7 +19810,7 @@
         if (typeof SERVERS !== 'undefined' && SERVERS) renderServidores(); else carregarServidores();
       }
       if (aba === 'docker' && typeof carregarDocker === 'function') carregarDocker();
-      if (aba === 'maquina' && typeof renderMaquina === 'function') { renderMaquina(); carregarProcessos(); carregarNavegadores(); }
+      if (aba === 'maquina' && typeof renderMaquina === 'function') { renderMaquina(); carregarProcessos(); carregarNavegadores(); carregarFilaPc(); }
       /* A VPS NÃO carrega sozinha, e isso é decisão antiga: ela é a única
          chamada de rede perigosa do painel, com a chave dele num processo que
          religa no login. Só sob clique, dentro dela. */

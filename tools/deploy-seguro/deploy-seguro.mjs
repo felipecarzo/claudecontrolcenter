@@ -257,6 +257,42 @@ export const argumentosDaCopia = (alvo, origem, prod) => [
   // --checksum: compara o conteúdo; pelo tamanho e horário, uma correção de uma letra no mesmo segundo ficaria de fora
   origem.replace(/\/?$/, '/'), prod.replace(/\/?$/, '/'),
 ]
+/* Pasta do app errada (CC-1139, 14/12): o ibrics foi cadastrado com a raiz do repositório e o app mora em
+   apps/web_ibrics. O projeto inteiro caiu dentro da produção e o build quebrou misturando os dois.
+   Devolve o motivo, ou null quando a pasta serve.
+   ponytail: só olha os arquivos de MARCAS; raiz de monorepo que tenha package.json próprio passa. */
+const MARCAS = ['package.json', 'Dockerfile', 'docker-compose.yml', 'compose.yml', 'requirements.txt', 'pyproject.toml']
+export function pastaErrada(repo, dir, prod) {
+  const marcas = (p) => MARCAS.filter((m) => fs.existsSync(path.join(p, m)))
+  const daProd = marcas(prod)
+  const serve = (p) => marcas(p).some((m) => daProd.includes(m))
+  if (!daProd.length || serve(path.join(repo, dir))) return null
+  const subs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules').map((d) => d.name) } catch { return [] } }
+  const certas = subs(repo).flatMap((a) => [a, ...subs(path.join(repo, a)).map((b) => `${a}/${b}`)]).filter((d) => serve(path.join(repo, d)))
+  return `a pasta ${dir === '.' ? 'raiz do projeto' : dir} não tem ${daProd[0]}, e a produção tem` + (certas.length ? `; a subpasta do app parece ser ${certas.slice(0, 3).join(' ou ')}` : '')
+}
+/* O que fica fora do tar de segurança. O que `manter` põe na cópia do deploy precisa estar no tar, senão a
+   volta não devolve. O `excluir` ancorado ('/data') é dado do site no ar: nem o deploy nem a volta encostam. */
+export const foraDoBackup = (alvo) => {
+  const manter = (alvo.manter || []).filter((x) => PODE_MANTER.includes(x))
+  const dados = (alvo.excluir || []).filter((x) => x.startsWith('/')).map((x) => path.basename(alvo.dirProducao) + x)
+  return [...FORA_DO_BACKUP.filter((x) => !manter.includes(x)), ...dados].flatMap((x) => ['--exclude', x])
+}
+/* Devolve a pasta de produção ao que está no tar, e tira o que só entrou depois (CC-1139). O tar sozinho
+   repõe os arquivos velhos e deixa os novos: foi assim que a volta do ibrics falhou com o mesmo erro do deploy.
+   Só apaga: --existing com --ignore-existing não copia nada, e o que o deploy não copia também não é apagado. */
+export async function devolverArquivos(alvo, copia, prod, { log, exec = rodar }) {
+  const x = await exec('tar', ['-xzf', copia, '-C', path.dirname(prod)], { log })
+  if (!x.ok) return x
+  const tmp = fs.mkdtempSync(path.join(BACKUP_DIR, '.conferir-'))
+  try {
+    const t = await exec('tar', ['-xzf', copia, '-C', tmp], { log })
+    const velha = path.join(tmp, path.basename(prod))
+    if (!t.ok || !fs.existsSync(velha) || !fs.readdirSync(velha).length) return { ok: false } // cópia vazia apagaria a produção inteira
+    const fora = [...new Set([...exclusoes(alvo), ...FORA_DO_BACKUP])].flatMap((y) => ['--exclude', y])
+    return await exec('rsync', ['-a', '--delete', '--existing', '--ignore-existing', ...fora, velha + '/', prod.replace(/\/?$/, '/')], { log })
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }) }
+}
 export async function deployProcesso(alvo, pedido, { log, buscar = fetch, exec = rodar, esperaMs = 4000 } = {}) {
   const passo = (t) => log(`\n▸ ${t}\n`)
   const prod = alvo.dirProducao
@@ -265,12 +301,13 @@ export async function deployProcesso(alvo, pedido, { log, buscar = fetch, exec =
   const naPasta = alvo.tipo === 'systemd' && path.resolve(prod) === path.resolve(alvo.repo)
   const ehGit = !naPasta && fs.existsSync(path.join(prod, '.git'))
   let copia = null, antes = null
+  const errada = !naPasta && !ehGit && pastaErrada(alvo.repo, alvo.dir || '.', prod)
+  if (errada) throw new Error(errada + ': nada foi copiado')
   if (!naPasta) {
   passo('guardando cópia da produção (sem dependências nem dados)')
   fs.mkdirSync(BACKUP_DIR, { recursive: true, mode: 0o700 })
   copia = path.join(BACKUP_DIR, `${alvo.id}-${new Date().toISOString().replace(/[:.]/g, '-')}.tar.gz`)
-  const fora = FORA_DO_BACKUP.flatMap((x) => ['--exclude', x])
-  const t = await exec('tar', ['-czf', copia, ...fora, '-C', path.dirname(prod), path.basename(prod)], { log })
+  const t = await exec('tar', ['-czf', copia, ...foraDoBackup(alvo), '-C', path.dirname(prod), path.basename(prod)], { log })
   if (!t.ok) throw new Error('não consegui guardar a cópia da produção')
   if (ehGit) {
     antes = (await saida('git', ['-C', prod, 'rev-parse', 'HEAD'], {})) || null
@@ -289,10 +326,11 @@ export async function deployProcesso(alvo, pedido, { log, buscar = fetch, exec =
   if (r.ok && await conferir()) return { copia }
   if (naPasta) throw new Error('o serviço não voltou depois de religar; ele roda da pasta do projeto, então não há versão anterior para devolver')
   passo('não subiu direito: devolvendo a versão anterior')
-  if (ehGit && antes) await exec('git', ['-C', prod, 'reset', '--hard', antes], { log })
-  else await exec('tar', ['-xzf', copia, '-C', path.dirname(prod)], { log })
-  await religar()
-  throw new Error(r.ok ? 'o site não respondeu depois de publicar; a versão anterior foi devolvida' : 'falhou ao gerar ou religar; a versão anterior foi devolvida')
+  const dev = ehGit && antes ? await exec('git', ['-C', prod, 'reset', '--hard', antes], { log }) : await devolverArquivos(alvo, copia, prod, { log, exec })
+  const volta = await religar()
+  throw new Error((r.ok ? 'o site não respondeu depois de publicar; ' : 'falhou ao gerar ou religar; ')
+    + (!dev.ok ? 'e os arquivos anteriores NÃO voltaram por inteiro: confira a pasta de produção'
+      : !volta.ok ? 'os arquivos anteriores voltaram, mas religar com eles também falhou: confira se o site responde' : 'a versão anterior foi devolvida'))
 }
 /* Tipo "script": o projeto tem o próprio jeito de publicar (o dengonator monta a versão nova na cópia
    desligada, liga, e só então desliga a velha). Aqui só se roda o script dele, SEMPRE como claudedev
@@ -361,17 +399,16 @@ export async function reverterProcesso(alvo, pedido, { log, buscar = fetch, exec
   passo('guardando cópia da produção agora (para poder desfazer a volta)')
   fs.mkdirSync(BACKUP_DIR, { recursive: true, mode: 0o700 })
   const copia = nomeDaCopia(alvo.id)
-  const t = await exec('tar', ['-czf', copia, ...FORA_DO_BACKUP.flatMap((x) => ['--exclude', x]), '-C', path.dirname(prod), path.basename(prod)], { log })
+  const t = await exec('tar', ['-czf', copia, ...foraDoBackup(alvo), '-C', path.dirname(prod), path.basename(prod)], { log })
   if (!t.ok) throw new Error('não consegui guardar a cópia da produção')
   passo('devolvendo os arquivos de ' + path.basename(anterior))
-  const x = await exec('tar', ['-xzf', anterior, '-C', path.dirname(prod)], { log })
-  if (!x.ok) throw new Error('não consegui abrir a cópia anterior')
-  // ponytail: arquivo que só existe na versão nova fica (tar não apaga); a volta cobre o que existia, e o código antigo ignora o resto
+  const x = await devolverArquivos(alvo, anterior, prod, { log, exec })
+  if (!x.ok) throw new Error('não consegui devolver a cópia anterior')
   const { religar, conferir } = religadores(alvo, prod, { log, buscar, exec, esperaMs })
   const r = await religar()
   if (r.ok && await conferir()) return { copia: anterior, guardada: copia }
   passo('não subiu direito: desfazendo a volta')
-  await exec('tar', ['-xzf', copia, '-C', path.dirname(prod)], { log })
+  await devolverArquivos(alvo, copia, prod, { log, exec })
   await religar()
   throw new Error('o site não voltou com a versão anterior; a que estava no ar foi devolvida')
 }
@@ -508,6 +545,8 @@ export function validarAlvo(a) {
     o.saida = String(a.saida || 'dist'); if (o.saida.includes('..') || path.isAbsolute(o.saida)) throw new Error('pasta de saída inválida')
   } else {
     o.dirProducao = sobPasta(a.dirProducao, ['/opt', '/var/www', ...(tipo === 'systemd' ? ['/home/claudedev/projetos'] : [])]); if (!o.dirProducao || ['/opt', '/var/www', '/home/claudedev/projetos'].includes(o.dirProducao)) throw new Error('pasta de produção fora de /opt ou /var/www')
+    const errada = path.resolve(repo) !== o.dirProducao && !fs.existsSync(path.join(o.dirProducao, '.git')) && pastaErrada(repo, dir, o.dirProducao)
+    if (errada) throw new Error(errada)
     if (tipo === 'systemd') { o.unidade = String(a.unidade || ''); if (!/^[a-zA-Z0-9_.@-]{1,60}\.service$/.test(o.unidade) || UNIDADES_PROTEGIDAS.includes(o.unidade)) throw new Error('serviço do sistema inválido') }
     if (tipo === 'pm2') { o.processo = String(a.processo || ''); if (!/^[a-zA-Z0-9_.-]{1,60}$/.test(o.processo)) throw new Error('nome de processo inválido') }
     if (tipo === 'docker' && a.servico) { o.servico = String(a.servico); if (!/^[a-zA-Z0-9_.-]{1,60}$/.test(o.servico)) throw new Error('serviço inválido') }

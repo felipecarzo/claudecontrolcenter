@@ -192,6 +192,45 @@ try {
     assert.equal(digital(prod), antes, 'volta que não subiu é desfeita sozinha')
   })
 
+  await t('CC-1139: pasta sem o app é recusada, e a subpasta certa é apontada', async () => {
+    const prod = path.join(casa, 'opt', 'ib'); const work = path.join(casa, 'work-ib')
+    escrever(prod, { 'package.json': '{}', 'src/a.ts': 'v1' }); escrever(work, { 'AGENTS.md': 'x', 'apps/web_ib/package.json': '{}' })
+    assert.match(D.pastaErrada(work, '.', prod), /raiz do projeto não tem package.json.*apps\/web_ib/)
+    assert.equal(D.pastaErrada(work, 'apps/web_ib', prod), null)
+    assert.equal(D.pastaErrada(work, '.', path.join(casa, 'nao-existe')), null, 'produção sem marca nenhuma não barra')
+    const antes = digital(prod); const chamadas = []
+    const alvo = { id: 'ib', tipo: 'docker', repo: work, dir: '.', dirProducao: prod, url: 'https://x/' }
+    await assert.rejects(D.deployProcesso(alvo, {}, { log: () => {}, exec: async (c) => { chamadas.push(c); return { ok: true } }, esperaMs: 1 }), /nada foi copiado/)
+    assert.deepEqual(chamadas, [], 'parou antes de guardar cópia, copiar ou religar')
+    assert.equal(digital(prod), antes)
+  })
+  await t('CC-1139: o tar guarda o que manter põe na cópia, e nunca o dado ancorado do site', () => {
+    const f = D.foraDoBackup({ dirProducao: '/opt/web_ib', manter: ['data', 'media'], excluir: ['/data', '/media', 'docs'] })
+    assert.ok(!f.includes('data') && !f.includes('media') && f.includes('web_ib/data') && f.includes('web_ib/media') && f.includes('node_modules'))
+    assert.ok(D.foraDoBackup({ dirProducao: '/opt/x' }).includes('data'), 'sem manter, data continua fora')
+  })
+  await tLinux('CC-1139: deploy que falha não deixa na produção o que entrou, e não toca em dado nem em segredo', async () => {
+    const prod = path.join(casa, 'opt', 'sobra'); const work = path.join(casa, 'work-sobra')
+    escrever(prod, { 'package.json': 'v1', 'src/a.ts': 'v1', 'src/data/frases.ts': 'v1', 'data/banco.db': 'DADO' })
+    escrever(work, { 'package.json': 'v2', 'src/a.ts': 'v2', 'src/novo.ts': 'v2', 'src/data/frases.ts': 'v2', 'apps/outro/x.ts': 'v2', 'data/banco.db': 'DADO DE TESTE' })
+    const antes = digital(prod)
+    const alvo = { id: 'sobra', tipo: 'docker', repo: work, dir: '.', dirProducao: prod, url: 'https://x/', espelhar: true, manter: ['data'], excluir: ['/data'] }
+    let religou = 0
+    // o primeiro religar falha (o build do ibrics); enquanto isso o site no ar grava um dado
+    const exec = async (c, a, op) => { if (c !== 'docker') return D.rodar(c, a, op); religou += 1; if (religou === 1) { assert.equal(fs.readFileSync(path.join(prod, 'src/data/frases.ts'), 'utf8'), 'v2', 'src/data é código e foi'); assert.equal(fs.readFileSync(path.join(prod, 'data/banco.db'), 'utf8'), 'DADO', 'o dado de teste não foi'); fs.writeFileSync(path.join(prod, 'data/novo.db'), 'GRAVADO'); fs.writeFileSync(path.join(prod, '.env'), 'SENHA') } return { ok: religou !== 1 } }
+    await assert.rejects(D.deployProcesso(alvo, {}, { log: () => {}, exec, buscar: async () => ({ status: 200 }), esperaMs: 1 }), /a versão anterior foi devolvida/)
+    assert.equal(fs.readFileSync(path.join(prod, 'data/novo.db'), 'utf8'), 'GRAVADO', 'dado gravado durante o deploy ficou')
+    assert.equal(fs.readFileSync(path.join(prod, '.env'), 'utf8'), 'SENHA', 'segredo ficou')
+    fs.rmSync(path.join(prod, 'data/novo.db')); fs.rmSync(path.join(prod, '.env'))
+    assert.equal(digital(prod), antes, 'o resto voltou byte a byte, sem src/novo.ts nem apps/')
+    assert.deepEqual(fs.readdirSync(D.BACKUP_DIR).filter((n) => n.startsWith('.conferir-')), [], 'não sobra pasta temporária')
+  })
+  await tLinux('CC-1139: quando religar com a versão anterior também falha, a mensagem diz', async () => {
+    const alvo = { id: 'sobra', tipo: 'docker', repo: path.join(casa, 'work-sobra'), dir: '.', dirProducao: path.join(casa, 'opt', 'sobra'), url: 'https://x/' }
+    const exec = async (c, a, op) => (c === 'docker' ? { ok: false } : D.rodar(c, a, op))
+    await assert.rejects(D.deployProcesso(alvo, {}, { log: () => {}, exec, esperaMs: 1 }), /religar com eles também falhou/)
+  })
+
   await t('descoberta: lê nginx, Docker, PM2 e portas, e sugere o repositório', () => {
     const sites = D.lerNginx([{ nome: 'a', texto: 'server { server_name ibrics.carzo.com.br; location / { proxy_pass http://127.0.0.1:3003; } }\nserver { server_name x.com.br; location / { return 410; } }\nserver { server_name mnzs.carzo.com.br; root /var/www/mnzs; }\nserver { server_name app.ex.com.br; root /var/www/ex; location /api/ { proxy_pass http://127.0.0.1:3001; } }' }])
     assert.deepEqual(sites.map((s) => s.dominio), ['ibrics.carzo.com.br', 'mnzs.carzo.com.br', 'app.ex.com.br'], 'site desligado (410) fica de fora')

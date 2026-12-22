@@ -1,6 +1,14 @@
 # HANDOFF
 
-**Última sessão:** `d090ae1b` (VPS), 20/10 a 04/11, diário em `docs/diario/2026-11-04.md`. Último commit `f0c5db1`
+**Última sessão:** `d985c8cb` (PC), encerrada em 09/12, diário em `docs/diario/2026-12-09.md`. Ramo
+`backlog/cc-46-48-49-52-53-56-65`, último commit de código `bf1fbc2`.
+
+- **Primeiro a fazer:** rotação de chaves depois da invasão da VPS, a partir do passo 1 de
+  `D:\Documentos\projetos\vps\docs\ROTACAO-2026-12.md`. A ponte PC e VPS (`cc federar`) está pausada até o passo 10.
+- **Sem commit nesta árvore:** CC-1138 (fila do PC no painel) e CC-1135 (cartão "já foi fechada"). Commit só quando
+  ele pedir.
+
+Antes: `d090ae1b` (VPS), 20/10 a 04/11, diário em `docs/diario/2026-11-04.md`. Último commit `f0c5db1`
 (não é desta sessão). **Esta sessão não commitou nada: 135 arquivos fora do git** (ganchos CC-1069/1070/1073, guias
 CC-1071/1076, CC-1072, `/encerrar` CC-1075, tradutor CC-1078, cápsula CC-1080, planos CC-1064/1068/1077). Commit só quando
 ele pedir.
