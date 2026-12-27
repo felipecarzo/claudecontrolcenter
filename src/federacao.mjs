@@ -25,6 +25,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { casaClaude } from './platform.mjs'
 import { recortarCodigo } from './codigoDaMaquina.mjs'
 import { chaveDeProjeto } from './nomeProjeto.mjs'
@@ -1646,8 +1647,10 @@ export async function enviar({ enviarPara, token, pacote, semRetrato = false, li
          faz as duas pontas poderem subir em dias diferentes sem combinar nada. */
       /* CC-1060: o envio leve, de 2 em 2 segundos, não pede o retrato de volta:
          ele é o pacote inteiro da outra máquina, e já volta no envio completo. */
-      headers: { 'content-type': 'application/json', 'x-cc-token': token, ...(semRetrato ? {} : { 'x-cc-quer-retrato': '1' }) },
-      body: corpo,
+      /* CC-1214, 27/12: vai comprimido. O nginx da VPS recusa corpo acima de 1 MB (413), e o pacote passou disso:
+         1,06 MB viram 0,22 MB. Quem recebe precisa saber abrir (comprimido.mjs): publique primeiro na VPS. */
+      headers: { 'content-type': 'application/json', 'content-encoding': 'gzip', 'x-cc-token': token, ...(semRetrato ? {} : { 'x-cc-quer-retrato': '1' }) },
+      body: gzipSync(corpo),
       signal: AbortSignal.timeout(limiteMs),
     })
     /* O CORPO da resposta importa desde o CC-166: é por ele que voltam os

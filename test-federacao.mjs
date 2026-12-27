@@ -866,4 +866,39 @@ ok('pacote sobrevive ao ida e volta por JSON')
   ok('envio respeita o limite de tempo que recebe, e o com varredura tem mais tempo que o leve')
 }
 
+/* CC-1214: o envio vai comprimido e chega inteiro, com acento; sem compressão continua valendo; pacote pequeno que
+   abre enorme é recusado; e a resposta só sai comprimida para quem aceita. */
+{
+  const http = await import('node:http')
+  const zlib = await import('node:zlib')
+  const { enviar } = await import('./src/federacao.mjs')
+  const { corpoDoPedido, enviarJson } = await import('./src/comprimido.mjs')
+  let visto = null
+  const srv = http.createServer(async (req, res) => {
+    let pesou = 0
+    req.on('data', (c) => { pesou += c.length })
+    try {
+      const texto = await corpoDoPedido(req, 2 * 1024 * 1024)
+      visto = { pesou, texto, codificacao: req.headers['content-encoding'] }
+      await enviarJson(req, res, 200, { ok: true, eco: 'ação' })
+    } catch (e) { visto = { erro: e.message }; if (!res.destroyed) { res.writeHead(400); res.end('{}') } }
+  })
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+  const alvo = `http://127.0.0.1:${srv.address().port}`
+  const pacote = { maquina: PC, jobs: [], meu: 'sessão de ação '.repeat(90_000) }
+  const r = await enviar({ enviarPara: alvo, token: 'x', pacote })
+  assert.equal(r.ok, true); assert.equal(r.eco, 'ação')
+  assert.equal(visto.codificacao, 'gzip')
+  assert.ok(visto.texto.length > 1024 * 1024 && visto.pesou < 1024 * 1024, 'pacote acima de 1 MB viaja abaixo de 1 MB')
+  assert.equal(JSON.parse(visto.texto).meu, pacote.meu, 'chega igual, com acento')
+  const cru = await fetch(alvo, { method: 'POST', body: '{"a":"ç"}', headers: { 'accept-encoding': 'identity' } })
+  assert.equal(cru.headers.get('content-encoding'), null); assert.equal(visto.texto, '{"a":"ç"}')
+  await fetch(alvo, { method: 'POST', body: zlib.gzipSync(Buffer.alloc(8 * 1024 * 1024)), headers: { 'content-encoding': 'gzip' } }).catch(() => {})
+  assert.equal(visto.erro, 'corpo grande demais', 'o teto vale para o texto aberto')
+  await fetch(alvo, { method: 'POST', body: 'isto não é gzip', headers: { 'content-encoding': 'gzip' } })
+  assert.ok(visto.erro && visto.erro !== 'corpo grande demais', 'compressão quebrada vira erro, não trava')
+  srv.close()
+  ok('envio comprimido chega inteiro, o teto vale para o texto aberto, e a resposta respeita quem pede')
+}
+
 console.log(`\n${n} grupos de asserção passaram`)

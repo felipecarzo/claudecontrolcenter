@@ -4,6 +4,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import * as SEG from './seguranca.mjs' // CC-722
+import { corpoDoPedido, enviarJson } from './comprimido.mjs' // CC-1214
 import os from 'node:os'
 import path from 'node:path'
 import { execFile, spawn, spawnSync } from 'node:child_process'
@@ -1404,19 +1405,12 @@ const comCorpo = (req, res, max, fn) => {
 }
 
 /** Igual ao `comCorpo`, para quando o que responde devolve promessa. */
-const comCorpoAsync = (req, res, max, fn) => {
-  let body = ''
-  req.on('data', (c) => {
-    body += c
-    if (body.length > max) req.destroy()
-  })
-  req.on('end', async () => {
-    try {
-      send(res, 200, { ok: true, ...(await fn(JSON.parse(body))) })
-    } catch (e) {
-      send(res, 400, { ok: false, error: String(e.message || e) })
-    }
-  })
+const comCorpoAsync = async (req, res, max, fn) => {
+  try {
+    send(res, 200, { ok: true, ...(await fn(JSON.parse(await corpoDoPedido(req, max)))) })
+  } catch (e) {
+    if (!res.headersSent && !res.destroyed) send(res, 400, { ok: false, error: String(e.message || e) })
+  }
 }
 
 /** Texto dele na conversa do arquiteto sem pergunta aberta: continuar, ou virar pedido no backlog. Nunca um agente solto. */
@@ -5060,7 +5054,7 @@ function handler(req, res) {
   if (url.pathname === '/api/cockpit2') {
     marcarPainelAberto() // CC-651: o gancho de permissão só espera com o painel aberto
     return import('./cockpit2.mjs')
-      .then(async (m) => send(res, 200, await m.responder()))
+      .then(async (m) => enviarJson(req, res, 200, await m.responder()))
       .catch((e) => send(res, 500, { erro: String(e.message || e) }))
   }
 
