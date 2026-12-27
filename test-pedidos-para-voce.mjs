@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { gunzipSync } from 'node:zlib'
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-pvoce-'))
 const casa = path.join(base, '.claude'); fs.mkdirSync(casa, { recursive: true })
@@ -29,7 +30,7 @@ let corpos = []
 const daVPS = { sessoes: async () => ({}), enviar: async () => ({ ok: false, erro: 'sem terminal' }), apertarTecla: async () => ({ ok: false }) }
 globalThis.fetch = async (_url, op) => {
   if (rede === 'caiu') throw new Error('fetch failed')
-  const bruto = JSON.parse(op.body); corpos.push(bruto)
+  const bruto = JSON.parse(gunzipSync(op.body)); corpos.push(bruto) // CC-1214: o envio vai comprimido
   if (rede === 'velha') return { ok: true, status: 200, json: async () => ({ pedidos: [] }) }
   const v = F.validarPacote(bruto)
   assert.equal(v.pacote.pedidosParaVoce, undefined, 'o pedido não pode entrar no retrato gravado')
