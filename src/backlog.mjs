@@ -861,6 +861,14 @@ export function planoDeArrumar(itens, eventos, { agora = Date.now(), commits = [
   const fimDoDia = (d) => Date.parse(`${d}T23:59:59`) || 0 // sem fuso: hora local, a mesma do `mexido`
   const inicioDoDia = (d) => Date.parse(`${d}T00:00:00`) || 0
   const limite = agora - horas * 3600e3
+  /* 28/12 (CC-1222): uma sessão viva só segura a tarefa em que ela mexeu por último. Antes segurava todas as que tinha
+     aberto: a sessão do orquestrador, aberta havia 9 dias, mantinha 16 tarefas andando, uma feita desde o primeiro dia. */
+  const ultimaDaSessao = new Map() // sessão -> { id, em } da tarefa andando que ela mediu por último
+  for (const i of andando) for (const x of [i, ...itens.filter((y) => y.pai === i.id)]) for (const e of evDe.get(x.id) || []) {
+    if (e.tipo !== 'medida' || !e.sessao) continue
+    const em = Date.parse(e.em) || 0, u = ultimaDaSessao.get(e.sessao)
+    if (!u || em >= u.em) ultimaDaSessao.set(e.sessao, { id: i.id, em })
+  }
   const acoes = []
   for (const i of andando) {
     // commit só conta se veio depois da entrada em andando; sem evento de entrada, vale o dia do `mexido`
@@ -872,7 +880,7 @@ export function planoDeArrumar(itens, eventos, { agora = Date.now(), commits = [
     const evs = daFamilia.flatMap((x) => evDe.get(x.id) || [])
     let toque = Math.max(0, ...daFamilia.map((x) => fimDoDia(x.mexido)), ...evs.map((e) => Date.parse(e.em) || 0))
     // as sessões só são olhadas quando o resto já venceu: é o caminho caro (um stat por pasta de conversa)
-    if (toque <= limite) for (const s of new Set(evs.filter((e) => e.tipo === 'medida' && e.sessao).map((e) => e.sessao))) toque = Math.max(toque, sinal(s))
+    if (toque <= limite) for (const s of new Set(evs.filter((e) => e.tipo === 'medida' && e.sessao).map((e) => e.sessao))) if (ultimaDaSessao.get(s)?.id === i.id) toque = Math.max(toque, sinal(s))
     if (toque <= limite) acoes.push({ id: i.id, para: 'B1', porque: `ninguém mexeu há ${horas} h` })
   }
   return acoes

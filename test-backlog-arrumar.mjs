@@ -85,6 +85,19 @@ ok('o diário de cada tarefa conta o motivo')
 assert.deepStrictEqual(planoDeArrumar(ler(arquivo).itens, lerEventos(arquivo), { agora, commits, sinal }), [])
 ok('segunda passada não acha nada')
 
+/* 3b. CC-1222: a sessão viva segura só a tarefa em que mexeu por último. A do orquestrador mantinha 16 andando. */
+gravar([item('CC-10', 'EM', tresDias), item('CC-11', 'EM', tresDias), item('CC-12', 'EM', tresDias)], arquivo)
+const ev2 = (id, quando, e) => JSON.stringify({ em: new Date(quando).toISOString(), id, ...e })
+fs.writeFileSync(caminhoEventos(arquivo), [
+  ev2('CC-10', tresDias, { tipo: 'medida', estado: 'EM', sessao: SESSAO_VIVA, tokens: 1 }), // a primeira que a sessão abriu
+  ev2('CC-11', tresDias + HORA, { tipo: 'medida', estado: 'EM', sessao: SESSAO_VIVA, tokens: 1 }), // a última: a que ela segura
+  ev2('CC-12', tresDias, { tipo: 'medida', estado: 'EM', sessao: SESSAO_MORTA, tokens: 1 }), // outra sessão, parada
+].join('\n') + '\n')
+const plano2 = planoDeArrumar(ler(arquivo).itens, lerEventos(arquivo), { agora, commits: [], sinal })
+assert.deepStrictEqual(plano2.map((a) => `${a.id}:${a.para}`).sort(), ['CC-10:B1', 'CC-12:B1'], JSON.stringify(plano2))
+ok('sessão viva segura só a última tarefa dela: a que ela abriu antes e largou volta em 48 h')
+preparar(); arrumar(arquivo, { agora, commits, sinal }) // devolve o cenário que os blocos seguintes esperam
+
 /* 4. o Nisaba continua achando a tarefa de hoje: a guarda pede EM mexida hoje */
 const { avaliarEdicao } = await import('./src/nisabaGuard.mjs')
 fs.mkdirSync(path.join(raiz, 'src'), { recursive: true })
