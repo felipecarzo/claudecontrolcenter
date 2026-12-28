@@ -58,6 +58,12 @@ vps_prompts.*
 # Fica fora ate ser refeito ou apagado de vez.
 src/ui_v3.html
 
+# 28/12 (CC-1221): as tarefas moram no maestrovault, repositório privado. Estes três são cópia gerada, mudam sozinhos a
+# cada volta do vigia, e no git travariam o `git pull` da outra máquina.
+/docs/backlog.jsonl
+/docs/eventos.jsonl
+/docs/ROADMAP.md
+
 # rascunho de teste e prints soltos (12/10)
 scratch/
 screenshot-*.png

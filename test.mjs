@@ -524,7 +524,10 @@ assert.equal(inst.detectarBase([{ cwd: '/home/ana/projects/x' }, { cwd: '/home/a
    segunda verdade não nascer. Enquanto os dois forem editáveis, o dia em que
    discordarem ninguém vai saber qual estava certo, e foi assim que 110 itens
    ficaram sem estado nenhum no arquivo antigo. */
-{
+if (!fs.existsSync(path.join(process.cwd(), 'docs', 'backlog.jsonl'))) {
+  // CC-1221, 28/12: a lista vem do maestrovault e não está mais no git, então cópia limpa do repositório não a tem
+  console.log('  sem docs/backlog.jsonl nesta cópia: a conferência do backlog fica para a pasta que o vigia mantém')
+} else {
   const { ler, comoMarkdown, problemas } = await import('./src/backlog.mjs')
   const { itens, ruins } = ler()
 
@@ -3926,10 +3929,10 @@ if (process.platform !== 'win32') {
   const R = await import('./src/roadmap.mjs')
   const mapa = R.lerRoadmap('docs/ROADMAP.md')
   const abertos = []
-  for (const g of mapa.grupos || []) {
+  for (const g of mapa?.grupos || []) { // sem o ROADMAP (cópia limpa, CC-1221) não há título para conferir
     for (const f of g.frentes || []) if (f.estado !== 'feito') abertos.push(f)
   }
-  assert.ok(abertos.length, 'nenhum item aberto encontrado: o leitor do roadmap envelheceu')
+  assert.ok(abertos.length || !mapa, 'nenhum item aberto encontrado: o leitor do roadmap envelheceu')
 
   const comTravessao = abertos.filter((f) => /[—–]/.test(f.titulo))
   assert.deepEqual(
