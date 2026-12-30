@@ -1,6 +1,26 @@
 # HANDOFF
 
-**Última sessão:** `d985c8cb` (PC), encerrada em 09/12, diário em `docs/diario/2026-12-09.md`. Ramo
+## Última sessão encerrada (d9c222da, PC, 28/12)
+
+Diário em `docs/diario/2026-12-28.md`. Sem commit: `src/varrer.mjs`, `test-varrer.mjs`, `src/conferencia.mjs`, `src/backlog.mjs`, `cc.mjs` e `test-backlog-formato.mjs` (CC-1224 e CC-1225, os dois em Prova).
+
+- **Dele:** apagar os 76 arquivos originais do armazenamento antigo da Fundação (FB-005) só depois de falar com ela; a cópia está em `D:\Documentos\backup-bucket-fibraessencia-2026-12-28`.
+- **Aberto:** MD-002, 039, 041, 047, 048 estão feitas mas o campo de intenção passa de 140 caracteres e o comando recusa fechar; VP-45 e VP-46 sem conferir; ver `test-gate-memoria`, `test-tarefa` e `test-arquiteto-regente` contra o commit anterior.
+
+## Em andamento (sessão d616cde3, 22/12)
+
+- **Objetivo:** automatizar o contexto de abertura de sessão por código determinístico (coletor somente leitura + adaptador `SessionStart`), reutilizando a ponte do OpenCode. O `/start-session` continua como relatório manual opcional usando os mesmos dados.
+- **Decidido:** não criar plugin novo do OpenCode: `hooks/opencode/hooks-cockpit.js` já roda os ganchos `SessionStart` uma vez por sessão e injeta o resultado pelo gancho `context`.
+- **Coletor:** ler e resumir ramo, último commit, estado da árvore, HANDOFF (hash e divergência), próximo item do ROADMAP, memórias disponíveis e situação das rotas. Sem escrita nem reivindicar rota na abertura.
+- **Limites:** saída compacta com teto de tamanho, falha aberta e sem repetir o resumo de rotas que `routia-inicio.mjs` já injeta.
+- **Maestro:** cada conversa limpa do OpenCode herda o contexto automaticamente; só chamar o coletor explícito fora do OpenCode (ex.: Agy) se precisar.
+- **`/start-session`:** passa a ser relatório visível opcional com os mesmos dados, sem chamadas em cadeia de Git, Read e Glob.
+- **Compatibilidade:** preservar Claude Code e OpenCode V1/V2.
+- **Feito:** coletor `src/inicioSessao.mjs` (somente leitura, com teto e CLI), adaptador `hooks/inicio-sessao.mjs` registrado no `SessionStart` global do `settings.json`, `test-inicioSessao.mjs` com 39 casos passando, e os dois `/start-session` trocados para uma única chamada ao coletor.
+- **Pendente em outras rotas:** entrada `inicio-sessao` em `src/hooksCatalogo.mjs` (dono `framework-hooks`, bloqueado pelo guarda e pedido `d616cde3-src.hooksCatalogo.mjs` pendente) e `node test-inicioSessao.mjs` no script `test` de `package.json` (dono `opencode`, pedido `d616cde3-package.json` pendente). Até lá o gancho roda pelo `settings.json` fora do catálogo e o teste roda à parte do `npm test`.
+- **Maestro:** sem alteração em `src/maestro.mjs`; a ponte `hooks/opencode/hooks-cockpit.js` já executa os ganchos `SessionStart` do `settings.json` e injeta o resultado.
+
+**Última sessão encerrada:** `d985c8cb` (PC), encerrada em 09/12, diário em `docs/diario/2026-12-09.md`. Ramo
 `backlog/cc-46-48-49-52-53-56-65`, último commit de código `bf1fbc2`.
 
 - **Primeiro a fazer:** rotação de chaves depois da invasão da VPS, a partir do passo 1 de
